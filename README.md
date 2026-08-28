@@ -60,6 +60,10 @@ BeihilfeHilfe2/
 - **Automatisch Pakete erstellen** — Toggle auto-bundling when threshold is met
 - **Ordner in Dateien-App wählen** — Bookmark a folder for periodic scans
 
+## Branding
+
+Minimalist pastel logo and App Store artwork live in `BeihilfeHilfe2/Marketing/`. The 1024×1024 app icon is configured in `Assets.xcassets/AppIcon.appiconset`. See `BeihilfeHilfe2/Marketing/README.md` for the full asset checklist.
+
 ## Notes
 
 - OCR accuracy depends on scan quality; amounts can be corrected manually in a future version

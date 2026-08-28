@@ -1,0 +1,204 @@
+import SwiftUI
+import SwiftData
+
+struct DashboardView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(filter: #Predicate<MedicalInvoice> { $0.statusRaw == "pending" })
+    private var pendingInvoices: [MedicalInvoice]
+    @Query(filter: #Predicate<UploadBundle> { $0.statusRaw == "ready" })
+    private var readyBundles: [UploadBundle]
+    @Query private var settingsList: [AppSettings]
+
+    @State private var isImporting = false
+    @State private var isScanningFolder = false
+    @State private var errorMessage: String?
+    @State private var showDocumentPicker = false
+    @State private var showFolderPicker = false
+
+    private let importService = DocumentImportService()
+    private let bundleManager = UploadBundleManager()
+
+    private var settings: AppSettings? { settingsList.first }
+    private var thresholdCents: Int { settings?.thresholdCents ?? 25_000 }
+    private var pendingTotalCents: Int { pendingInvoices.reduce(0) { $0 + $1.amountCents } }
+    private var progress: Double {
+        guard thresholdCents > 0 else { return 0 }
+        return min(Double(pendingTotalCents) / Double(thresholdCents), 1.0)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 20) {
+                    progressCard
+                    quickActions
+                    readyBundlesSection
+                }
+                .padding()
+            }
+            .navigationTitle("Beihilfe Hilfe 2.0")
+            .sheet(isPresented: $showDocumentPicker) {
+                DocumentPickerRepresentable { urls in
+                    Task { await importURLs(urls) }
+                }
+            }
+            .sheet(isPresented: $showFolderPicker) {
+                FolderPickerRepresentable { url in
+                    Task { await importFolder(url) }
+                }
+            }
+            .alert("Fehler", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
+        }
+    }
+
+    private var progressCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Fortschritt zum nächsten Upload")
+                .font(.headline)
+
+            ProgressView(value: progress)
+                .tint(progress >= 1 ? .green : .accentColor)
+
+            HStack {
+                Text("\(CurrencyFormatter.string(fromCents: pendingTotalCents)) gesammelt")
+                Spacer()
+                Text("Ziel: \(CurrencyFormatter.string(fromCents: thresholdCents))")
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+
+            Text("\(pendingInvoices.count) ausstehende Rechnung(en)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+    }
+
+    private var quickActions: some View {
+        VStack(spacing: 12) {
+            Button {
+                showDocumentPicker = true
+            } label: {
+                Label("Dateien aus Dateien-App importieren", systemImage: "doc.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+
+            Button {
+                showFolderPicker = true
+            } label: {
+                Label("Ordner importieren", systemImage: "folder.badge.plus")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+
+            Button {
+                Task { await scanWatchedFolder() }
+            } label: {
+                Label(
+                    isScanningFolder ? "Ordner wird gescannt…" : "Überwachten Ordner scannen",
+                    systemImage: "arrow.triangle.2.circlepath"
+                )
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(isScanningFolder || settings?.watchedFolderBookmarkData == nil)
+        }
+    }
+
+    private var readyBundlesSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Bereite Upload-Pakete")
+                .font(.headline)
+
+            if readyBundles.isEmpty {
+                Text("Noch keine Upload-Aufgaben. Sammle Rechnungen bis die Schwelle erreicht ist.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(readyBundles) { bundle in
+                    NavigationLink {
+                        UploadBundleDetailView(bundle: bundle)
+                    } label: {
+                        BundleRowView(bundle: bundle)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func importURLs(_ urls: [URL]) async {
+        guard !urls.isEmpty else { return }
+        isImporting = true
+        defer { isImporting = false }
+
+        do {
+            _ = try await importService.importDocuments(
+                from: urls,
+                into: modelContext,
+                bundleManager: bundleManager
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importFolder(_ url: URL) async {
+        isImporting = true
+        defer { isImporting = false }
+
+        do {
+            _ = try await importService.importFolder(
+                folderURL: url,
+                into: modelContext,
+                bundleManager: bundleManager
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func scanWatchedFolder() async {
+        isScanningFolder = true
+        defer { isScanningFolder = false }
+
+        do {
+            _ = try await FolderWatcher.shared.scanWatchedFolder(in: modelContext)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+struct BundleRowView: View {
+    let bundle: UploadBundle
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(bundle.transactionID)
+                    .font(.subheadline.monospaced())
+                Text("\(bundle.invoices.count) Dokument(e) · \(CurrencyFormatter.string(from: bundle.totalAmount))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(bundle.status.displayName)
+                .font(.caption)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(.blue.opacity(0.15), in: Capsule())
+        }
+        .padding()
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+    }
+}

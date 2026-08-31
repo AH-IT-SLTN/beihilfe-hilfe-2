@@ -20,7 +20,7 @@ iOS app for collecting medical invoices (Beihilfe), running **local OCR**, and b
 
 ## Getting started
 
-1. Open `BeihilfeHilfe2.xcodeproj` in Xcode
+1. Open **`BeihilfeHilfe2.xcodeproj`** in Xcode (double-click the `.xcodeproj` file — do not open the inner `project.xcworkspace` manually)
 2. Set your **Development Team** under Signing & Capabilities
 3. Build and run on a device or simulator (OCR works best on device with real scans)
 

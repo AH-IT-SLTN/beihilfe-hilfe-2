@@ -20,7 +20,7 @@ iOS app for collecting medical invoices (Beihilfe), running **local OCR**, and b
 
 ## Getting started
 
-1. Open `BeihilfeHilfe2.xcodeproj` in Xcode
+1. Open **`BeihilfeHilfe2.xcodeproj`** in Xcode (double-click the `.xcodeproj` file — do not open the inner `project.xcworkspace` manually)
 2. Set your **Development Team** under Signing & Capabilities
 3. Build and run on a device or simulator (OCR works best on device with real scans)
 
@@ -59,6 +59,10 @@ BeihilfeHilfe2/
 - **Schwellenwert** — Upload threshold in EUR (default 250 €)
 - **Automatisch Pakete erstellen** — Toggle auto-bundling when threshold is met
 - **Ordner in Dateien-App wählen** — Bookmark a folder for periodic scans
+
+## Branding
+
+Minimalist pastel logo and App Store artwork live in `BeihilfeHilfe2/Marketing/`. The 1024×1024 app icon is configured in `Assets.xcassets/AppIcon.appiconset`. See `BeihilfeHilfe2/Marketing/README.md` for the full asset checklist.
 
 ## Notes
 

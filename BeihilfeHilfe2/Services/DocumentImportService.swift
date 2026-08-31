@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 
 enum DocumentImportError: LocalizedError {
     case unsupportedType
@@ -41,32 +42,63 @@ final class DocumentImportService {
             let bookmarkData = try createBookmark(for: url)
             let copiedURL = try copyToAppStorage(sourceURL: url)
 
-            let ocrText = try? await OCRService.shared.recognizeText(from: copiedURL)
-            let amount = ocrText.flatMap { AmountExtractor.extractAmount(from: $0) }
-            let provider = ocrText.flatMap { AmountExtractor.extractProvider(from: $0) }
-            let invoiceDate = ocrText.flatMap { AmountExtractor.extractDate(from: $0) }
-
-            let amountCents = amount.map { NSDecimalNumber(decimal: $0).multiplying(by: 100).intValue } ?? 0
-
-            let invoice = MedicalInvoice(
+            if let invoice = try await createInvoice(
                 fileName: url.lastPathComponent,
-                fileBookmarkData: bookmarkData,
+                fileURL: copiedURL,
+                bookmarkData: bookmarkData,
                 relativePath: copiedURL.lastPathComponent,
-                amountCents: amountCents,
-                ocrText: ocrText,
-                providerName: provider,
-                invoiceDate: invoiceDate,
-                status: .pending
-            )
-
-            context.insert(invoice)
-            imported.append(invoice)
+                in: context
+            ) {
+                imported.append(invoice)
+            }
         }
 
         try context.save()
         try bundleManager.createBundlesIfNeeded(in: context)
 
         return imported
+    }
+
+    func importImages(
+        _ images: [UIImage],
+        into context: ModelContext,
+        bundleManager: UploadBundleManager,
+        prefix: String = "scan"
+    ) async throws -> [MedicalInvoice] {
+        var imported: [MedicalInvoice] = []
+
+        for (index, image) in images.enumerated() {
+            let timestamp = ISO8601DateFormatter().string(from: Date())
+            let fileName = images.count > 1
+                ? "\(prefix)-\(timestamp)-\(index + 1).jpg"
+                : "\(prefix)-\(timestamp).jpg"
+
+            let savedURL = try saveImageToAppStorage(image, fileName: fileName)
+
+            if let invoice = try await createInvoice(
+                fileName: fileName,
+                fileURL: savedURL,
+                bookmarkData: nil,
+                relativePath: savedURL.lastPathComponent,
+                in: context
+            ) {
+                imported.append(invoice)
+            }
+        }
+
+        try context.save()
+        try bundleManager.createBundlesIfNeeded(in: context)
+
+        return imported
+    }
+
+    func importImage(
+        _ image: UIImage,
+        into context: ModelContext,
+        bundleManager: UploadBundleManager,
+        prefix: String = "scan"
+    ) async throws -> MedicalInvoice? {
+        try await importImages([image], into: context, bundleManager: bundleManager, prefix: prefix).first
     }
 
     func importFolder(
@@ -121,6 +153,45 @@ final class DocumentImportService {
 
     func fileURLs(for bundle: UploadBundle) -> [URL] {
         bundle.invoices.compactMap { resolvedURL(for: $0) }
+    }
+
+    private func createInvoice(
+        fileName: String,
+        fileURL: URL,
+        bookmarkData: Data?,
+        relativePath: String,
+        in context: ModelContext
+    ) async throws -> MedicalInvoice? {
+        let ocrText = try? await OCRService.shared.recognizeText(from: fileURL)
+        let amount = ocrText.flatMap { AmountExtractor.extractAmount(from: $0) }
+        let provider = ocrText.flatMap { AmountExtractor.extractProvider(from: $0) }
+        let invoiceDate = ocrText.flatMap { AmountExtractor.extractDate(from: $0) }
+
+        let amountCents = amount.map { NSDecimalNumber(decimal: $0).multiplying(by: 100).intValue } ?? 0
+
+        let invoice = MedicalInvoice(
+            fileName: fileName,
+            fileBookmarkData: bookmarkData,
+            relativePath: relativePath,
+            amountCents: amountCents,
+            ocrText: ocrText,
+            providerName: provider,
+            invoiceDate: invoiceDate,
+            status: .pending
+        )
+
+        context.insert(invoice)
+        return invoice
+    }
+
+    private func saveImageToAppStorage(_ image: UIImage, fileName: String) throws -> URL {
+        guard let data = image.jpegData(compressionQuality: 0.92) else {
+            throw DocumentImportError.unsupportedType
+        }
+
+        let destinationURL = documentsDirectory.appendingPathComponent(fileName)
+        try data.write(to: destinationURL, options: .atomic)
+        return destinationURL
     }
 
     private func createBookmark(for url: URL) throws -> Data {

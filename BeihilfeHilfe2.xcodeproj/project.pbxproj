@@ -29,6 +29,9 @@
 		A10000000000000000000014 /* UploadBundleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* UploadBundleDetailView.swift */; };
 		A10000000000000000000015 /* DocumentPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* DocumentPickerRepresentable.swift */; };
 		A10000000000000000000016 /* FolderPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* FolderPickerRepresentable.swift */; };
+		A10000000000000000000018 /* CameraPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* CameraPickerRepresentable.swift */; };
+		A10000000000000000000019 /* PhotoLibraryPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */; };
+		A1000000000000000000001A /* ImportSourceDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* ImportSourceDialog.swift */; };
 		A10000000000000000000017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -55,6 +58,9 @@
 		A20000000000000000000014 /* UploadBundleDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadBundleDetailView.swift; sourceTree = "<group>"; };
 		A20000000000000000000015 /* DocumentPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPickerRepresentable.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* FolderPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPickerRepresentable.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* CameraPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerRepresentable.swift; sourceTree = "<group>"; };
+		A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryPickerRepresentable.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* ImportSourceDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSourceDialog.swift; sourceTree = "<group>"; };
 		A20000000000000000000017 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A30000000000000000000001 /* BeihilfeHilfe2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BeihilfeHilfe2.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -146,6 +152,9 @@
 				A20000000000000000000014 /* UploadBundleDetailView.swift */,
 				A20000000000000000000015 /* DocumentPickerRepresentable.swift */,
 				A20000000000000000000016 /* FolderPickerRepresentable.swift */,
+				A20000000000000000000019 /* CameraPickerRepresentable.swift */,
+				A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */,
+				A2000000000000000000001B /* ImportSourceDialog.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -241,6 +250,9 @@
 				A10000000000000000000014 /* UploadBundleDetailView.swift in Sources */,
 				A10000000000000000000015 /* DocumentPickerRepresentable.swift in Sources */,
 				A10000000000000000000016 /* FolderPickerRepresentable.swift in Sources */,
+				A10000000000000000000018 /* CameraPickerRepresentable.swift in Sources */,
+				A10000000000000000000019 /* PhotoLibraryPickerRepresentable.swift in Sources */,
+				A1000000000000000000001A /* ImportSourceDialog.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

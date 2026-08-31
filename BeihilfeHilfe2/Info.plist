@@ -43,5 +43,9 @@
 	<true/>
 	<key>UISupportsDocumentBrowser</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Beihilfe Hilfe 2.0 benötigt die Kamera, um Rechnungen direkt zu fotografieren und lokal per OCR zu erkennen.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Beihilfe Hilfe 2.0 benötigt Zugriff auf deine Fotos, um gespeicherte Rechnungsbilder zu importieren.</string>
 </dict>
 </plist>

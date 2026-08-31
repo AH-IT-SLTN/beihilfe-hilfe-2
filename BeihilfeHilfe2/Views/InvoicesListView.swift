@@ -6,7 +6,10 @@ struct InvoicesListView: View {
     @Query(sort: \MedicalInvoice.createdAt, order: .reverse)
     private var invoices: [MedicalInvoice]
 
+    @State private var showImportMenu = false
     @State private var showDocumentPicker = false
+    @State private var showCameraPicker = false
+    @State private var showPhotoLibraryPicker = false
     @State private var errorMessage: String?
 
     private let importService = DocumentImportService()
@@ -19,7 +22,7 @@ struct InvoicesListView: View {
                     ContentUnavailableView(
                         "Keine Rechnungen",
                         systemImage: "doc.text",
-                        description: Text("Importiere medizinische Rechnungen aus der Dateien-App.")
+                        description: Text("Importiere Rechnungen per Kamera, Fotos oder Dateien.")
                     )
                 } else {
                     List(invoices) { invoice in
@@ -35,7 +38,7 @@ struct InvoicesListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showDocumentPicker = true
+                        showImportMenu = true
                     } label: {
                         Image(systemName: "plus")
                     }
@@ -45,6 +48,20 @@ struct InvoicesListView: View {
                 DocumentPickerRepresentable { urls in
                     Task { await importURLs(urls) }
                 }
+            }
+            .fullScreenCover(isPresented: $showCameraPicker) {
+                CameraPickerRepresentable { image in
+                    Task { await importImages([image], prefix: "kamera") }
+                }
+                .ignoresSafeArea()
+            }
+            .sheet(isPresented: $showPhotoLibraryPicker) {
+                PhotoLibraryPickerRepresentable { images in
+                    Task { await importImages(images, prefix: "foto") }
+                }
+            }
+            .importSourceDialog(isPresented: $showImportMenu) { source in
+                handleImportSource(source)
             }
             .alert("Fehler", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -57,12 +74,44 @@ struct InvoicesListView: View {
         }
     }
 
+    private func handleImportSource(_ source: ImportSource) {
+        switch source {
+        case .files:
+            showDocumentPicker = true
+        case .camera:
+            guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+                errorMessage = "Kamera ist auf diesem Gerät nicht verfügbar."
+                return
+            }
+            showCameraPicker = true
+        case .photos:
+            showPhotoLibraryPicker = true
+        case .folder:
+            break
+        }
+    }
+
     private func importURLs(_ urls: [URL]) async {
         do {
             _ = try await importService.importDocuments(
                 from: urls,
                 into: modelContext,
                 bundleManager: bundleManager
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importImages(_ images: [UIImage], prefix: String) async {
+        guard !images.isEmpty else { return }
+
+        do {
+            _ = try await importService.importImages(
+                images,
+                into: modelContext,
+                bundleManager: bundleManager,
+                prefix: prefix
             )
         } catch {
             errorMessage = error.localizedDescription

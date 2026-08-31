@@ -12,8 +12,11 @@ struct DashboardView: View {
     @State private var isImporting = false
     @State private var isScanningFolder = false
     @State private var errorMessage: String?
+    @State private var showImportMenu = false
     @State private var showDocumentPicker = false
     @State private var showFolderPicker = false
+    @State private var showCameraPicker = false
+    @State private var showPhotoLibraryPicker = false
 
     private let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
@@ -46,6 +49,20 @@ struct DashboardView: View {
                 FolderPickerRepresentable { url in
                     Task { await importFolder(url) }
                 }
+            }
+            .fullScreenCover(isPresented: $showCameraPicker) {
+                CameraPickerRepresentable { image in
+                    Task { await importImages([image], prefix: "kamera") }
+                }
+                .ignoresSafeArea()
+            }
+            .sheet(isPresented: $showPhotoLibraryPicker) {
+                PhotoLibraryPickerRepresentable { images in
+                    Task { await importImages(images, prefix: "foto") }
+                }
+            }
+            .importSourceDialog(isPresented: $showImportMenu, includesFolder: true) { source in
+                handleImportSource(source)
             }
             .alert("Fehler", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -85,20 +102,16 @@ struct DashboardView: View {
     private var quickActions: some View {
         VStack(spacing: 12) {
             Button {
-                showDocumentPicker = true
+                showImportMenu = true
             } label: {
-                Label("Dateien aus Dateien-App importieren", systemImage: "doc.badge.plus")
-                    .frame(maxWidth: .infinity)
+                Label(
+                    isImporting ? "Import läuft…" : "Rechnung importieren",
+                    systemImage: "plus.circle.fill"
+                )
+                .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
-
-            Button {
-                showFolderPicker = true
-            } label: {
-                Label("Ordner importieren", systemImage: "folder.badge.plus")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
+            .disabled(isImporting)
 
             Button {
                 Task { await scanWatchedFolder() }
@@ -136,6 +149,23 @@ struct DashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private func handleImportSource(_ source: ImportSource) {
+        switch source {
+        case .files:
+            showDocumentPicker = true
+        case .folder:
+            showFolderPicker = true
+        case .camera:
+            guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
+                errorMessage = "Kamera ist auf diesem Gerät nicht verfügbar."
+                return
+            }
+            showCameraPicker = true
+        case .photos:
+            showPhotoLibraryPicker = true
+        }
+    }
+
     private func importURLs(_ urls: [URL]) async {
         guard !urls.isEmpty else { return }
         isImporting = true
@@ -146,6 +176,23 @@ struct DashboardView: View {
                 from: urls,
                 into: modelContext,
                 bundleManager: bundleManager
+            )
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func importImages(_ images: [UIImage], prefix: String) async {
+        guard !images.isEmpty else { return }
+        isImporting = true
+        defer { isImporting = false }
+
+        do {
+            _ = try await importService.importImages(
+                images,
+                into: modelContext,
+                bundleManager: bundleManager,
+                prefix: prefix
             )
         } catch {
             errorMessage = error.localizedDescription

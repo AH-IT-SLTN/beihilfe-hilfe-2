@@ -4,17 +4,81 @@ import QuickLook
 import UIKit
 
 struct InvoiceDetailView: View {
+    @Environment(\.modelContext) private var modelContext
     @Bindable var invoice: MedicalInvoice
 
     @State private var amountText = ""
     @State private var previewURL: URL?
     @State private var showPreview = false
+    @State private var didSaveSuccessfully = false
+    @State private var errorMessage: String?
+
+    @FocusState private var isAmountFocused: Bool
 
     private let importService = DocumentImportService()
+    private let bundleManager = UploadBundleManager()
+
+    private var parsedAmountCents: Int? {
+        AmountParser.cents(from: amountText)
+    }
+
+    private var canSave: Bool {
+        guard let parsedAmountCents else { return false }
+        return parsedAmountCents != invoice.amountCents
+    }
 
     var body: some View {
         List {
-            EditableAmountSection(invoice: invoice, amountText: $amountText)
+            Section {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("Rechnungsbetrag")
+                            .font(.headline)
+                        Spacer()
+                        TextField("0,00", text: $amountText)
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .font(.title3.bold())
+                            .frame(maxWidth: 140)
+                            .focused($isAmountFocused)
+                            .onChange(of: amountText) { _, _ in
+                                didSaveSuccessfully = false
+                            }
+                        Text("€")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if invoice.amountCents == 0 {
+                        Label("OCR konnte keinen Betrag erkennen — bitte manuell eingeben.", systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
+
+                    if let parsedAmountCents, canSave {
+                        Text("Neuer Betrag: \(CurrencyFormatter.string(fromCents: parsedAmountCents))")
+                            .font(.subheadline)
+                            .foregroundStyle(.orange)
+                    } else if didSaveSuccessfully {
+                        Label("Betrag gespeichert", systemImage: "checkmark.circle.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(.green)
+                    }
+
+                    Button {
+                        saveAmount()
+                    } label: {
+                        Label("Betrag speichern", systemImage: "checkmark.circle.fill")
+                    }
+                    .primaryActionButton()
+                    .opacity(canSave ? 1 : 0.55)
+                    .allowsHitTesting(canSave)
+                }
+                .padding(.vertical, 4)
+                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+            } header: {
+                Text("Betrag")
+            }
 
             Section("Dokument") {
                 LabeledContent("Dateiname", value: invoice.fileName)
@@ -32,9 +96,11 @@ struct InvoiceDetailView: View {
                     LabeledContent("Transaktions-ID", value: bundle.transactionID)
                 }
 
-                Button("Vorschau anzeigen") {
+                Button {
                     previewURL = importService.resolvedURL(for: invoice)
                     showPreview = previewURL != nil
+                } label: {
+                    Label("Vorschau anzeigen", systemImage: "eye")
                 }
             }
 
@@ -47,12 +113,15 @@ struct InvoiceDetailView: View {
             }
         }
         .navigationTitle("Rechnung")
+        .tint(AppTheme.primaryAction)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Fertig") {
-                    hideKeyboard()
+                Button("Speichern") {
+                    saveAmount()
                 }
+                .fontWeight(.bold)
+                .disabled(!canSave)
             }
         }
         .onAppear {
@@ -63,10 +132,34 @@ struct InvoiceDetailView: View {
                 QuickLookPreview(url: previewURL)
             }
         }
+        .alert("Fehler", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
     }
 
-    private func hideKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    private func saveAmount() {
+        guard let parsedAmountCents, canSave else {
+            errorMessage = "Bitte einen gültigen, geänderten Betrag eingeben (z. B. 87,60)."
+            return
+        }
+
+        do {
+            try bundleManager.updateInvoiceAmount(
+                invoice,
+                amountCents: parsedAmountCents,
+                in: modelContext
+            )
+            amountText = AmountParser.editableString(fromCents: invoice.amountCents)
+            didSaveSuccessfully = true
+            isAmountFocused = false
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
 

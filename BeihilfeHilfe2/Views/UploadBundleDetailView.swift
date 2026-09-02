@@ -42,22 +42,33 @@ struct UploadBundleDetailView: View {
             }
 
             if bundle.status == .ready {
-                Section("Aktionen") {
-                    Button {
-                        prepareShare()
-                    } label: {
-                        Label("An eBeihilfe / Portal teilen", systemImage: "square.and.arrow.up")
-                    }
+                Section {
+                    VStack(spacing: 12) {
+                        Button {
+                            prepareShare()
+                        } label: {
+                            Label("An eBeihilfe / Portal teilen", systemImage: "square.and.arrow.up")
+                        }
+                        .primaryActionButton()
+                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
 
-                    Button {
-                        showMarkUploadedConfirmation = true
-                    } label: {
-                        Label("Als hochgeladen markieren & archivieren", systemImage: "checkmark.circle")
+                        Button {
+                            showMarkUploadedConfirmation = true
+                        } label: {
+                            Label("Als hochgeladen markieren & archivieren", systemImage: "checkmark.circle.fill")
+                        }
+                        .secondaryActionButton()
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
                     }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                } header: {
+                    Text("Aktionen")
                 }
             }
         }
         .navigationTitle("Upload-Paket")
+        .tint(AppTheme.primaryAction)
         .sheet(isPresented: $showShareSheet) {
             ActivityView(activityItems: shareItems)
         }

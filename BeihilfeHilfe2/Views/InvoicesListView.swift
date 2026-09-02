@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct InvoicesListView: View {
     @Environment(\.modelContext) private var modelContext
@@ -11,6 +12,8 @@ struct InvoicesListView: View {
     @State private var showCameraPicker = false
     @State private var showPhotoLibraryPicker = false
     @State private var errorMessage: String?
+    @State private var selectedInvoice: MedicalInvoice?
+    @State private var navigateToInvoice = false
 
     private let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
@@ -19,11 +22,17 @@ struct InvoicesListView: View {
         NavigationStack {
             Group {
                 if invoices.isEmpty {
-                    ContentUnavailableView(
-                        "Keine Rechnungen",
-                        systemImage: "doc.text",
-                        description: Text("Importiere Rechnungen per Kamera, Fotos oder Dateien.")
-                    )
+                    ContentUnavailableView {
+                        Label("Keine Rechnungen", systemImage: "doc.text")
+                    } description: {
+                        Text("Importiere Rechnungen per Kamera, Fotos oder Dateien.")
+                    } actions: {
+                        Button("Rechnung importieren") {
+                            showImportMenu = true
+                        }
+                        .primaryActionButton()
+                        .padding(.horizontal)
+                    }
                 } else {
                     List(invoices) { invoice in
                         NavigationLink {
@@ -35,13 +44,26 @@ struct InvoicesListView: View {
                 }
             }
             .navigationTitle("Rechnungen")
+            .tint(AppTheme.primaryAction)
+            .navigationDestination(isPresented: $navigateToInvoice) {
+                if let selectedInvoice {
+                    InvoiceDetailView(invoice: selectedInvoice)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showImportMenu = true
                     } label: {
-                        Image(systemName: "plus")
+                        Image(systemName: "plus.circle.fill")
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(AppTheme.primaryAction, AppTheme.primaryAction.opacity(0.25))
                     }
+                }
+            }
+            .sheet(isPresented: $showImportMenu) {
+                ImportSourcePickerSheet { source in
+                    handleImportSource(source)
                 }
             }
             .sheet(isPresented: $showDocumentPicker) {
@@ -59,9 +81,6 @@ struct InvoicesListView: View {
                 PhotoLibraryPickerRepresentable { images in
                     Task { await importImages(images, prefix: "foto") }
                 }
-            }
-            .importSourceDialog(isPresented: $showImportMenu) { source in
-                handleImportSource(source)
             }
             .alert("Fehler", isPresented: Binding(
                 get: { errorMessage != nil },
@@ -93,11 +112,12 @@ struct InvoicesListView: View {
 
     private func importURLs(_ urls: [URL]) async {
         do {
-            _ = try await importService.importDocuments(
+            let imported = try await importService.importDocuments(
                 from: urls,
                 into: modelContext,
                 bundleManager: bundleManager
             )
+            openImportedInvoice(imported.first)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -107,15 +127,22 @@ struct InvoicesListView: View {
         guard !images.isEmpty else { return }
 
         do {
-            _ = try await importService.importImages(
+            let imported = try await importService.importImages(
                 images,
                 into: modelContext,
                 bundleManager: bundleManager,
                 prefix: prefix
             )
+            openImportedInvoice(imported.first)
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func openImportedInvoice(_ invoice: MedicalInvoice?) {
+        guard let invoice else { return }
+        selectedInvoice = invoice
+        navigateToInvoice = true
     }
 }
 
@@ -134,8 +161,9 @@ struct InvoiceRowView: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(CurrencyFormatter.string(from: invoice.amount))
                         .font(.subheadline.bold())
+                        .foregroundStyle(invoice.amountCents == 0 ? .orange : .primary)
                     if invoice.amountCents == 0 {
-                        Text("Betrag bearbeiten")
+                        Text("Tippen zum Betrag eingeben")
                             .font(.caption2)
                             .foregroundStyle(.orange)
                     }

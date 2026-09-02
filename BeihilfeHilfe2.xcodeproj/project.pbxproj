@@ -20,6 +20,7 @@
 		A1000000000000000000000B /* FolderWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* FolderWatcher.swift */; };
 		A1000000000000000000000C /* TransactionIDGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* TransactionIDGenerator.swift */; };
 		A1000000000000000000000D /* CurrencyFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* CurrencyFormatter.swift */; };
+		A1000000000000000000001B /* AmountParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AmountParser.swift */; };
 		A1000000000000000000000E /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* DashboardView.swift */; };
 		A1000000000000000000000F /* InvoicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* InvoicesListView.swift */; };
 		A10000000000000000000010 /* UploadBundlesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* UploadBundlesView.swift */; };
@@ -49,6 +50,7 @@
 		A2000000000000000000000B /* FolderWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderWatcher.swift; sourceTree = "<group>"; };
 		A2000000000000000000000C /* TransactionIDGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionIDGenerator.swift; sourceTree = "<group>"; };
 		A2000000000000000000000D /* CurrencyFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyFormatter.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* AmountParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountParser.swift; sourceTree = "<group>"; };
 		A2000000000000000000000E /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		A2000000000000000000000F /* InvoicesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoicesListView.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* UploadBundlesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadBundlesView.swift; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 			children = (
 				A2000000000000000000000C /* TransactionIDGenerator.swift */,
 				A2000000000000000000000D /* CurrencyFormatter.swift */,
+				A2000000000000000000001C /* AmountParser.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -241,6 +244,7 @@
 				A1000000000000000000000B /* FolderWatcher.swift in Sources */,
 				A1000000000000000000000C /* TransactionIDGenerator.swift in Sources */,
 				A1000000000000000000000D /* CurrencyFormatter.swift in Sources */,
+				A1000000000000000000001B /* AmountParser.swift in Sources */,
 				A1000000000000000000000E /* DashboardView.swift in Sources */,
 				A1000000000000000000000F /* InvoicesListView.swift in Sources */,
 				A10000000000000000000010 /* UploadBundlesView.swift in Sources */,

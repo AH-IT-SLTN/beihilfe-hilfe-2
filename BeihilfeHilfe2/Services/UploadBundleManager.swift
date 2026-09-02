@@ -84,4 +84,22 @@ final class UploadBundleManager {
         try context.save()
         try ArchiveService.shared.archive(bundle: bundle, in: context)
     }
+
+    func updateInvoiceAmount(
+        _ invoice: MedicalInvoice,
+        amountCents: Int,
+        in context: ModelContext
+    ) throws {
+        invoice.setAmountCents(amountCents)
+
+        if let bundle = invoice.uploadBundle {
+            bundle.recalculateTotal()
+        }
+
+        try context.save()
+
+        if invoice.status == .pending {
+            try createBundlesIfNeeded(in: context)
+        }
+    }
 }

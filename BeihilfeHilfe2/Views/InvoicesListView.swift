@@ -131,8 +131,15 @@ struct InvoiceRowView: View {
                     Text(provider)
                 }
                 Spacer()
-                Text(CurrencyFormatter.string(from: invoice.amount))
-                    .font(.subheadline.bold())
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text(CurrencyFormatter.string(from: invoice.amount))
+                        .font(.subheadline.bold())
+                    if invoice.amountCents == 0 {
+                        Text("Betrag bearbeiten")
+                            .font(.caption2)
+                            .foregroundStyle(.orange)
+                    }
+                }
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)

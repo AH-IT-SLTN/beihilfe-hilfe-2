@@ -3,8 +3,13 @@ import SwiftUI
 struct ImportSourcePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    let includesFolder: Bool = false
+    let includesFolder: Bool
     let onSelect: (ImportSource) -> Void
+
+    init(includesFolder: Bool = false, onSelect: @escaping (ImportSource) -> Void) {
+        self.includesFolder = includesFolder
+        self.onSelect = onSelect
+    }
 
     var body: some View {
         NavigationStack {

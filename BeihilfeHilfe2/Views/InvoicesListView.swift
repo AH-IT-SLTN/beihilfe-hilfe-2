@@ -62,7 +62,7 @@ struct InvoicesListView: View {
                 }
             }
             .sheet(isPresented: $showImportMenu) {
-                ImportSourcePickerSheet { source in
+                ImportSourcePickerSheet(includesFolder: false) { source in
                     handleImportSource(source)
                 }
             }

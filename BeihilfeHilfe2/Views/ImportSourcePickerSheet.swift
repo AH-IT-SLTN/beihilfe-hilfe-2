@@ -3,7 +3,7 @@ import SwiftUI
 struct ImportSourcePickerSheet: View {
     @Environment(\.dismiss) private var dismiss
 
-    let includesFolder: Bool
+    let includesFolder: Bool = false
     let onSelect: (ImportSource) -> Void
 
     var body: some View {

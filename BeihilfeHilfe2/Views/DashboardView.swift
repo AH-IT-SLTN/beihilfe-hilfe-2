@@ -122,7 +122,6 @@ struct DashboardView: View {
             }
             .primaryActionButton()
             .disabled(isImporting)
-            .opacity(isImporting ? 0.7 : 1)
 
             Button {
                 Task { await scanWatchedFolder() }
@@ -134,7 +133,6 @@ struct DashboardView: View {
             }
             .secondaryActionButton()
             .disabled(isScanningFolder || settings?.watchedFolderBookmarkData == nil)
-            .opacity(isScanningFolder || settings?.watchedFolderBookmarkData == nil ? 0.55 : 1)
         }
     }
 

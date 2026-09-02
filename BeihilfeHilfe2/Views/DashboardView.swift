@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct DashboardView: View {
     @Environment(\.modelContext) private var modelContext
@@ -17,6 +18,8 @@ struct DashboardView: View {
     @State private var showFolderPicker = false
     @State private var showCameraPicker = false
     @State private var showPhotoLibraryPicker = false
+    @State private var selectedInvoice: MedicalInvoice?
+    @State private var navigateToInvoice = false
 
     private let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
@@ -40,6 +43,17 @@ struct DashboardView: View {
                 .padding()
             }
             .navigationTitle("Beihilfe Hilfe 2.0")
+            .tint(AppTheme.primaryAction)
+            .navigationDestination(isPresented: $navigateToInvoice) {
+                if let selectedInvoice {
+                    InvoiceDetailView(invoice: selectedInvoice)
+                }
+            }
+            .sheet(isPresented: $showImportMenu) {
+                ImportSourcePickerSheet(includesFolder: true) { source in
+                    handleImportSource(source)
+                }
+            }
             .sheet(isPresented: $showDocumentPicker) {
                 DocumentPickerRepresentable { urls in
                     Task { await importURLs(urls) }
@@ -61,9 +75,6 @@ struct DashboardView: View {
                     Task { await importImages(images, prefix: "foto") }
                 }
             }
-            .importSourceDialog(isPresented: $showImportMenu, includesFolder: true) { source in
-                handleImportSource(source)
-            }
             .alert("Fehler", isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { if !$0 { errorMessage = nil } }
@@ -81,7 +92,7 @@ struct DashboardView: View {
                 .font(.headline)
 
             ProgressView(value: progress)
-                .tint(progress >= 1 ? .green : .accentColor)
+                .tint(progress >= 1 ? .green : AppTheme.primaryAction)
 
             HStack {
                 Text("\(CurrencyFormatter.string(fromCents: pendingTotalCents)) gesammelt")
@@ -108,10 +119,10 @@ struct DashboardView: View {
                     isImporting ? "Import läuft…" : "Rechnung importieren",
                     systemImage: "plus.circle.fill"
                 )
-                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .primaryActionButton()
             .disabled(isImporting)
+            .opacity(isImporting ? 0.7 : 1)
 
             Button {
                 Task { await scanWatchedFolder() }
@@ -120,10 +131,10 @@ struct DashboardView: View {
                     isScanningFolder ? "Ordner wird gescannt…" : "Überwachten Ordner scannen",
                     systemImage: "arrow.triangle.2.circlepath"
                 )
-                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .secondaryActionButton()
             .disabled(isScanningFolder || settings?.watchedFolderBookmarkData == nil)
+            .opacity(isScanningFolder || settings?.watchedFolderBookmarkData == nil ? 0.55 : 1)
         }
     }
 
@@ -172,11 +183,12 @@ struct DashboardView: View {
         defer { isImporting = false }
 
         do {
-            _ = try await importService.importDocuments(
+            let imported = try await importService.importDocuments(
                 from: urls,
                 into: modelContext,
                 bundleManager: bundleManager
             )
+            openImportedInvoice(imported.first)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -188,12 +200,13 @@ struct DashboardView: View {
         defer { isImporting = false }
 
         do {
-            _ = try await importService.importImages(
+            let imported = try await importService.importImages(
                 images,
                 into: modelContext,
                 bundleManager: bundleManager,
                 prefix: prefix
             )
+            openImportedInvoice(imported.first)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -204,14 +217,21 @@ struct DashboardView: View {
         defer { isImporting = false }
 
         do {
-            _ = try await importService.importFolder(
+            let imported = try await importService.importFolder(
                 folderURL: url,
                 into: modelContext,
                 bundleManager: bundleManager
             )
+            openImportedInvoice(imported.first)
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func openImportedInvoice(_ invoice: MedicalInvoice?) {
+        guard let invoice else { return }
+        selectedInvoice = invoice
+        navigateToInvoice = true
     }
 
     private func scanWatchedFolder() async {
@@ -219,7 +239,8 @@ struct DashboardView: View {
         defer { isScanningFolder = false }
 
         do {
-            _ = try await FolderWatcher.shared.scanWatchedFolder(in: modelContext)
+            let imported = try await FolderWatcher.shared.scanWatchedFolder(in: modelContext)
+            openImportedInvoice(imported.first)
         } catch {
             errorMessage = error.localizedDescription
         }

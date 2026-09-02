@@ -20,6 +20,7 @@
 		A1000000000000000000000B /* FolderWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* FolderWatcher.swift */; };
 		A1000000000000000000000C /* TransactionIDGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* TransactionIDGenerator.swift */; };
 		A1000000000000000000000D /* CurrencyFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* CurrencyFormatter.swift */; };
+		A1000000000000000000001B /* AmountParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AmountParser.swift */; };
 		A1000000000000000000000E /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* DashboardView.swift */; };
 		A1000000000000000000000F /* InvoicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* InvoicesListView.swift */; };
 		A10000000000000000000010 /* UploadBundlesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* UploadBundlesView.swift */; };
@@ -29,6 +30,7 @@
 		A10000000000000000000014 /* UploadBundleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* UploadBundleDetailView.swift */; };
 		A10000000000000000000015 /* DocumentPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* DocumentPickerRepresentable.swift */; };
 		A10000000000000000000016 /* FolderPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* FolderPickerRepresentable.swift */; };
+		A1000000000000000000001C /* EditableAmountSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* EditableAmountSection.swift */; };
 		A10000000000000000000017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* Assets.xcassets */; };
 		A10000000000000000000018 /* CameraPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* CameraPickerRepresentable.swift */; };
 		A10000000000000000000019 /* PhotoLibraryPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */; };
@@ -49,6 +51,7 @@
 		A2000000000000000000000B /* FolderWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderWatcher.swift; sourceTree = "<group>"; };
 		A2000000000000000000000C /* TransactionIDGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionIDGenerator.swift; sourceTree = "<group>"; };
 		A2000000000000000000000D /* CurrencyFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyFormatter.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* AmountParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountParser.swift; sourceTree = "<group>"; };
 		A2000000000000000000000E /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		A2000000000000000000000F /* InvoicesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoicesListView.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* UploadBundlesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadBundlesView.swift; sourceTree = "<group>"; };
@@ -63,6 +66,7 @@
 		A20000000000000000000019 /* CameraPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerRepresentable.swift; sourceTree = "<group>"; };
 		A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryPickerRepresentable.swift; sourceTree = "<group>"; };
 		A2000000000000000000001B /* ImportSourceDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSourceDialog.swift; sourceTree = "<group>"; };
+		A2000000000000000000001D /* EditableAmountSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditableAmountSection.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* BeihilfeHilfe2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BeihilfeHilfe2.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -135,6 +139,7 @@
 			children = (
 				A2000000000000000000000C /* TransactionIDGenerator.swift */,
 				A2000000000000000000000D /* CurrencyFormatter.swift */,
+				A2000000000000000000001C /* AmountParser.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -155,6 +160,7 @@
 				A20000000000000000000019 /* CameraPickerRepresentable.swift */,
 				A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */,
 				A2000000000000000000001B /* ImportSourceDialog.swift */,
+				A2000000000000000000001D /* EditableAmountSection.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -241,6 +247,7 @@
 				A1000000000000000000000B /* FolderWatcher.swift in Sources */,
 				A1000000000000000000000C /* TransactionIDGenerator.swift in Sources */,
 				A1000000000000000000000D /* CurrencyFormatter.swift in Sources */,
+				A1000000000000000000001B /* AmountParser.swift in Sources */,
 				A1000000000000000000000E /* DashboardView.swift in Sources */,
 				A1000000000000000000000F /* InvoicesListView.swift in Sources */,
 				A10000000000000000000010 /* UploadBundlesView.swift in Sources */,
@@ -253,6 +260,7 @@
 				A10000000000000000000018 /* CameraPickerRepresentable.swift in Sources */,
 				A10000000000000000000019 /* PhotoLibraryPickerRepresentable.swift in Sources */,
 				A1000000000000000000001A /* ImportSourceDialog.swift in Sources */,
+				A1000000000000000000001C /* EditableAmountSection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -304,7 +312,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BeihilfeHilfe2/Info.plist;
@@ -331,7 +339,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BeihilfeHilfe2/Info.plist;

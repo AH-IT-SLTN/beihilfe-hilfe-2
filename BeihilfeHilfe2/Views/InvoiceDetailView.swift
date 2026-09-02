@@ -1,10 +1,12 @@
 import SwiftUI
 import SwiftData
 import QuickLook
+import UIKit
 
 struct InvoiceDetailView: View {
     @Bindable var invoice: MedicalInvoice
 
+    @State private var amountText = ""
     @State private var previewURL: URL?
     @State private var showPreview = false
 
@@ -12,9 +14,10 @@ struct InvoiceDetailView: View {
 
     var body: some View {
         List {
+            EditableAmountSection(invoice: invoice, amountText: $amountText)
+
             Section("Dokument") {
                 LabeledContent("Dateiname", value: invoice.fileName)
-                LabeledContent("Betrag", value: CurrencyFormatter.string(from: invoice.amount))
                 LabeledContent("Status", value: invoice.status.displayName)
 
                 if let provider = invoice.providerName {
@@ -44,11 +47,26 @@ struct InvoiceDetailView: View {
             }
         }
         .navigationTitle("Rechnung")
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Fertig") {
+                    hideKeyboard()
+                }
+            }
+        }
+        .onAppear {
+            amountText = AmountParser.editableString(fromCents: invoice.amountCents)
+        }
         .sheet(isPresented: $showPreview) {
             if let previewURL {
                 QuickLookPreview(url: previewURL)
             }
         }
+    }
+
+    private func hideKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
 

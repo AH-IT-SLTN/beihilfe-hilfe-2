@@ -66,7 +66,7 @@ Minimalist pastel logo and App Store artwork live in `BeihilfeHilfe2/Marketing/`
 
 ## Notes
 
-- OCR accuracy depends on scan quality; amounts can be corrected manually in a future version
+- OCR accuracy depends on scan quality; amounts can be corrected in the invoice detail view
 - The eBeihilfe app has no public upload API; sharing uses the standard iOS share sheet
 - All data stays on device (SwiftData + local file copies)
 

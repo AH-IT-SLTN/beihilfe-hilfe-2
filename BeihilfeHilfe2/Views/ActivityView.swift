@@ -35,10 +35,7 @@ private final class ShareHostingController: UIViewController {
         super.viewDidAppear(animated)
         guard !didPresent else { return }
         didPresent = true
-
-        DispatchQueue.main.async { [weak self] in
-            self?.presentShareSheet()
-        }
+        presentShareSheet()
     }
 
     private func presentShareSheet() {

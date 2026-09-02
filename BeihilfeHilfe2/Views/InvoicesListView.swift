@@ -56,8 +56,8 @@ struct InvoicesListView: View {
                         showImportMenu = true
                     } label: {
                         Image(systemName: "plus.circle.fill")
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(AppTheme.primaryAction, AppTheme.primaryAction.opacity(0.25))
+                            .font(.title2)
+                            .actionIconStyle(isActive: true)
                     }
                 }
             }

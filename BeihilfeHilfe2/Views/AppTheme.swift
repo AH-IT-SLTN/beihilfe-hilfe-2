@@ -1,36 +1,63 @@
 import SwiftUI
 
 enum AppTheme {
-    /// Darker mint/teal for readable prominent buttons (pastel brand stays in assets)
     static let primaryAction = Color(red: 0.12, green: 0.58, blue: 0.44)
     static let secondaryAction = Color(red: 0.15, green: 0.40, blue: 0.72)
+
+    static let disabledBackground = Color(.systemGray5)
+    static let disabledForeground = Color(.systemGray2)
+    static let disabledLabel = Color(.systemGray)
+
+    static let activeIcon = primaryAction
+    static let inactiveIcon = Color(.systemGray3)
 }
 
 struct PrimaryActionButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.headline.weight(.semibold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(AppTheme.primaryAction.opacity(configuration.isPressed ? 0.85 : 1))
-            .foregroundStyle(.white)
+            .background(backgroundColor(isPressed: configuration.isPressed))
+            .foregroundStyle(isEnabled ? Color.white : AppTheme.disabledLabel)
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(borderColor, lineWidth: isEnabled ? 0 : 1)
+            }
+            .opacity(configuration.isPressed && isEnabled ? 0.92 : 1)
+            .animation(.easeOut(duration: 0.15), value: isEnabled)
+    }
+
+    private func backgroundColor(isPressed: Bool) -> Color {
+        guard isEnabled else { return AppTheme.disabledBackground }
+        return AppTheme.primaryAction.opacity(isPressed ? 0.88 : 1)
+    }
+
+    private var borderColor: Color {
+        isEnabled ? .clear : AppTheme.disabledForeground.opacity(0.5)
     }
 }
 
 struct SecondaryActionButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline)
+            .font(.headline.weight(.semibold))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(Color(.secondarySystemBackground).opacity(configuration.isPressed ? 0.85 : 1))
-            .foregroundStyle(AppTheme.primaryAction)
+            .background(isEnabled ? Color(.secondarySystemBackground) : AppTheme.disabledBackground)
+            .foregroundStyle(isEnabled ? AppTheme.primaryAction : AppTheme.disabledLabel)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
-                    .stroke(AppTheme.primaryAction.opacity(0.35), lineWidth: 1.5)
+                    .stroke(isEnabled ? AppTheme.primaryAction.opacity(0.45) : AppTheme.disabledForeground.opacity(0.4), lineWidth: 1.5)
             )
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .opacity(configuration.isPressed && isEnabled ? 0.92 : 1)
+            .animation(.easeOut(duration: 0.15), value: isEnabled)
     }
 }
 
@@ -41,5 +68,10 @@ extension View {
 
     func secondaryActionButton() -> some View {
         buttonStyle(SecondaryActionButtonStyle())
+    }
+
+    func actionIconStyle(isActive: Bool) -> some View {
+        foregroundStyle(isActive ? AppTheme.activeIcon : AppTheme.inactiveIcon)
+            .symbolRenderingMode(.hierarchical)
     }
 }

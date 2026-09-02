@@ -40,7 +40,16 @@ final class MedicalInvoice {
     }
 
     var amount: Decimal {
-        Decimal(amountCents) / 100
+        get { Decimal(amountCents) / 100 }
+        set {
+            amountCents = NSDecimalNumber(decimal: newValue).multiplying(by: 100).intValue
+            updatedAt = Date()
+        }
+    }
+
+    func setAmountCents(_ cents: Int) {
+        amountCents = max(0, cents)
+        updatedAt = Date()
     }
 
     init(

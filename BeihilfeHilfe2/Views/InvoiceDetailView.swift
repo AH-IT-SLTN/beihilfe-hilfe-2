@@ -71,8 +71,7 @@ struct InvoiceDetailView: View {
                         Label("Betrag speichern", systemImage: "checkmark.circle.fill")
                     }
                     .primaryActionButton()
-                    .opacity(canSave ? 1 : 0.55)
-                    .allowsHitTesting(canSave)
+                    .disabled(!canSave)
                 }
                 .padding(.vertical, 4)
                 .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))

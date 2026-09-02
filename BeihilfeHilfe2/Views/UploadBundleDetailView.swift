@@ -5,13 +5,18 @@ struct UploadBundleDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var bundle: UploadBundle
 
-    @State private var showShareSheet = false
-    @State private var shareItems: [Any] = []
+    @State private var sharePayload: SharePayload?
+    @State private var isPreparingShare = false
     @State private var errorMessage: String?
     @State private var showMarkUploadedConfirmation = false
 
     private let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
+    private let shareService = SharePreparationService()
+
+    private var canShare: Bool {
+        bundle.status == .ready && !bundle.invoices.isEmpty && !isPreparingShare
+    }
 
     var body: some View {
         List {
@@ -45,12 +50,16 @@ struct UploadBundleDetailView: View {
                 Section {
                     VStack(spacing: 12) {
                         Button {
-                            prepareShare()
+                            Task { await prepareShare() }
                         } label: {
-                            Label("An eBeihilfe / Portal teilen", systemImage: "square.and.arrow.up")
+                            if isPreparingShare {
+                                Label("Export wird vorbereitet…", systemImage: "hourglass")
+                            } else {
+                                Label("An eBeihilfe / Portal teilen", systemImage: "square.and.arrow.up.fill")
+                            }
                         }
                         .primaryActionButton()
-                        .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                        .disabled(!canShare)
 
                         Button {
                             showMarkUploadedConfirmation = true
@@ -58,7 +67,6 @@ struct UploadBundleDetailView: View {
                             Label("Als hochgeladen markieren & archivieren", systemImage: "checkmark.circle.fill")
                         }
                         .secondaryActionButton()
-                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 8, trailing: 0))
                     }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -69,8 +77,15 @@ struct UploadBundleDetailView: View {
         }
         .navigationTitle("Upload-Paket")
         .tint(AppTheme.primaryAction)
-        .sheet(isPresented: $showShareSheet) {
-            ActivityView(activityItems: shareItems)
+        .sheet(item: $sharePayload, onDismiss: {
+            sharePayload?.cleanup()
+            sharePayload = nil
+        }) { payload in
+            ActivityView(activityItems: payload.items) {
+                payload.cleanup()
+                sharePayload = nil
+            }
+            .ignoresSafeArea()
         }
         .confirmationDialog(
             "Upload abschließen?",
@@ -94,22 +109,19 @@ struct UploadBundleDetailView: View {
         }
     }
 
-    private func prepareShare() {
-        let fileURLs = importService.fileURLs(for: bundle)
-        guard !fileURLs.isEmpty else {
-            errorMessage = "Keine Dateien zum Teilen gefunden."
-            return
+    private func prepareShare() async {
+        isPreparingShare = true
+        defer { isPreparingShare = false }
+
+        do {
+            let payload = try shareService.prepareBundleShare(
+                for: bundle,
+                importService: importService
+            )
+            sharePayload = payload
+        } catch {
+            errorMessage = error.localizedDescription
         }
-
-        let summary = """
-        Beihilfe Hilfe 2.0 Upload
-        Transaktions-ID: \(bundle.transactionID)
-        Summe: \(CurrencyFormatter.string(from: bundle.totalAmount))
-        Dokumente: \(bundle.invoices.count)
-        """
-
-        shareItems = [summary] + fileURLs
-        showShareSheet = true
     }
 
     private func markAsUploaded() {
@@ -119,14 +131,4 @@ struct UploadBundleDetailView: View {
             errorMessage = error.localizedDescription
         }
     }
-}
-
-struct ActivityView: UIViewControllerRepresentable {
-    let activityItems: [Any]
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-    }
-
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

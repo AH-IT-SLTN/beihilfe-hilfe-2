@@ -4,69 +4,17 @@ import QuickLook
 import UIKit
 
 struct InvoiceDetailView: View {
-    @Environment(\.modelContext) private var modelContext
     @Bindable var invoice: MedicalInvoice
 
     @State private var amountText = ""
     @State private var previewURL: URL?
     @State private var showPreview = false
-    @State private var errorMessage: String?
-    @State private var didSaveSuccessfully = false
 
     private let importService = DocumentImportService()
-    private let bundleManager = UploadBundleManager()
-
-    private var parsedAmountCents: Int? {
-        AmountParser.cents(from: amountText)
-    }
-
-    private var hasUnsavedChanges: Bool {
-        guard let parsedAmountCents else { return false }
-        return parsedAmountCents != invoice.amountCents
-    }
-
-    private var canSave: Bool {
-        hasUnsavedChanges && parsedAmountCents != nil
-    }
 
     var body: some View {
         List {
-            Section("Betrag") {
-                HStack {
-                    Text("Rechnungsbetrag")
-                    Spacer()
-                    TextField("0,00", text: $amountText)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 120)
-                    Text("€")
-                        .foregroundStyle(.secondary)
-                }
-
-                if amountText.isEmpty || parsedAmountCents == nil {
-                    Text("Bitte einen gültigen Betrag eingeben, z. B. 87,60")
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                } else if hasUnsavedChanges {
-                    Text("Ungespeicherte Änderung: \(CurrencyFormatter.string(fromCents: parsedAmountCents ?? 0))")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                } else if didSaveSuccessfully {
-                    Text("Betrag gespeichert")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                }
-
-                if invoice.status == .pending {
-                    Text("Korrekturen wirken sich auf ausstehende Upload-Pakete aus.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else if invoice.uploadBundle != nil {
-                    Text("Das zugehörige Upload-Paket wird automatisch neu berechnet.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
+            EditableAmountSection(invoice: invoice, amountText: $amountText)
 
             Section("Dokument") {
                 LabeledContent("Dateiname", value: invoice.fileName)
@@ -106,13 +54,6 @@ struct InvoiceDetailView: View {
                     hideKeyboard()
                 }
             }
-
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Speichern") {
-                    saveAmount()
-                }
-                .disabled(!canSave)
-            }
         }
         .onAppear {
             amountText = AmountParser.editableString(fromCents: invoice.amountCents)
@@ -121,33 +62,6 @@ struct InvoiceDetailView: View {
             if let previewURL {
                 QuickLookPreview(url: previewURL)
             }
-        }
-        .alert("Fehler", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
-    }
-
-    private func saveAmount() {
-        guard let parsedAmountCents else {
-            errorMessage = "Bitte einen gültigen Betrag eingeben."
-            return
-        }
-
-        do {
-            try bundleManager.updateInvoiceAmount(
-                invoice,
-                amountCents: parsedAmountCents,
-                in: modelContext
-            )
-            amountText = AmountParser.editableString(fromCents: invoice.amountCents)
-            didSaveSuccessfully = true
-        } catch {
-            errorMessage = error.localizedDescription
         }
     }
 

@@ -2,14 +2,24 @@ import Foundation
 
 enum AmountParser {
     static func parseEuro(_ text: String) -> Decimal? {
-        let normalized = text
+        var value = text
             .replacingOccurrences(of: "€", with: "")
             .replacingOccurrences(of: " ", with: "")
-            .replacingOccurrences(of: ".", with: "")
-            .replacingOccurrences(of: ",", with: ".")
             .trimmingCharacters(in: .whitespaces)
 
-        guard let decimal = Decimal(string: normalized), decimal >= 0 else {
+        guard !value.isEmpty else { return nil }
+
+        if value.contains(",") {
+            // German format: 1.234,56 or 87,60
+            value = value.replacingOccurrences(of: ".", with: "")
+            value = value.replacingOccurrences(of: ",", with: ".")
+        } else if value.contains(".") {
+            // Allow 87.60 as decimal separator
+            let parts = value.split(separator: ".", omittingEmptySubsequences: false)
+            guard parts.count <= 2 else { return nil }
+        }
+
+        guard let decimal = Decimal(string: value), decimal >= 0 else {
             return nil
         }
 
@@ -18,7 +28,8 @@ enum AmountParser {
 
     static func cents(from text: String) -> Int? {
         guard let decimal = parseEuro(text) else { return nil }
-        return NSDecimalNumber(decimal: decimal).multiplying(by: 100).intValue
+        let scaled = NSDecimalNumber(decimal: decimal).multiplying(by: 100)
+        return scaled.rounding(accordingToBehavior: nil).intValue
     }
 
     static func editableString(fromCents cents: Int) -> String {

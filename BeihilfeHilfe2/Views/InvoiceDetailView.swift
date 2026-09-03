@@ -22,7 +22,12 @@ struct InvoiceDetailView: View {
         AmountParser.cents(from: amountText)
     }
 
+    private var isArchived: Bool {
+        invoice.status == .archived
+    }
+
     private var canSave: Bool {
+        guard !isArchived else { return false }
         guard let parsedAmountCents else { return false }
         return parsedAmountCents != invoice.amountCents
     }
@@ -41,6 +46,7 @@ struct InvoiceDetailView: View {
                             .font(.title3.bold())
                             .frame(maxWidth: 140)
                             .focused($isAmountFocused)
+                            .disabled(isArchived)
                             .onChange(of: amountText) { _, _ in
                                 didSaveSuccessfully = false
                             }
@@ -142,6 +148,10 @@ struct InvoiceDetailView: View {
     }
 
     private func saveAmount() {
+        guard !isArchived else {
+            errorMessage = "Diese Rechnung ist archiviert und kann nicht bearbeitet werden. Bitte zuerst aus dem Archiv holen."
+            return
+        }
         guard let parsedAmountCents, canSave else {
             errorMessage = "Bitte einen gültigen, geänderten Betrag eingeben (z. B. 87,60)."
             return

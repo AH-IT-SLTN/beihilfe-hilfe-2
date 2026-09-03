@@ -9,6 +9,7 @@ struct UploadBundleDetailView: View {
     @State private var isPreparingShare = false
     @State private var errorMessage: String?
     @State private var showMarkUploadedConfirmation = false
+    @State private var showUnarchiveConfirmation = false
 
     private let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
@@ -16,6 +17,10 @@ struct UploadBundleDetailView: View {
 
     private var canShare: Bool {
         bundle.status == .ready && !bundle.invoices.isEmpty && !isPreparingShare
+    }
+
+    private var canUnarchive: Bool {
+        bundle.status == .archived
     }
 
     var body: some View {
@@ -74,6 +79,24 @@ struct UploadBundleDetailView: View {
                     Text("Aktionen")
                 }
             }
+
+            if bundle.status == .archived {
+                Section {
+                    VStack(spacing: 12) {
+                        Button {
+                            showUnarchiveConfirmation = true
+                        } label: {
+                            Label("Aus Archiv holen", systemImage: "arrow.uturn.backward.circle.fill")
+                        }
+                        .secondaryActionButton()
+                        .disabled(!canUnarchive)
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                } header: {
+                    Text("Aktionen")
+                }
+            }
         }
         .navigationTitle("Upload-Paket")
         .tint(AppTheme.primaryAction)
@@ -98,6 +121,18 @@ struct UploadBundleDetailView: View {
             Button("Abbrechen", role: .cancel) {}
         } message: {
             Text("Das Paket \(bundle.transactionID) wird archiviert.")
+        }
+        .confirmationDialog(
+            "Aus Archiv holen?",
+            isPresented: $showUnarchiveConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Aus Archiv holen") {
+                unarchive()
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text("Das Paket \(bundle.transactionID) wird aus dem Archiv entfernt. Rechnungen können anschließend wieder bearbeitet werden.")
         }
         .alert("Fehler", isPresented: Binding(
             get: { errorMessage != nil },
@@ -127,6 +162,14 @@ struct UploadBundleDetailView: View {
     private func markAsUploaded() {
         do {
             try bundleManager.markBundleAsUploaded(bundle, in: modelContext)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func unarchive() {
+        do {
+            try bundleManager.unarchiveBundle(bundle, in: modelContext)
         } catch {
             errorMessage = error.localizedDescription
         }

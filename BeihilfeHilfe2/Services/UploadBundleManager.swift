@@ -85,6 +85,10 @@ final class UploadBundleManager {
         try ArchiveService.shared.archive(bundle: bundle, in: context)
     }
 
+    func unarchiveBundle(_ bundle: UploadBundle, in context: ModelContext) throws {
+        try ArchiveService.shared.unarchive(bundle: bundle, in: context)
+    }
+
     func updateInvoiceAmount(
         _ invoice: MedicalInvoice,
         amountCents: Int,

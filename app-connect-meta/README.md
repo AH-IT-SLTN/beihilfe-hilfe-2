@@ -81,9 +81,10 @@ imported via the Photos picker with on-device OCR:
 | 3 | Rechnungen list | `…/03-rechnungen.png` | `…/03-rechnungen.png` |
 | 4 | Invoice detail with OCR result | `…/04-rechnung-detail.png` | `…/04-rechnung-detail.png` |
 | 5 | Upload-Paket with transaction ID | `…/05-upload-paket.png` | `…/05-upload-paket.png` |
-| 6 | Archiv | `…/06-archiv.png` | `…/06-archiv.png` |
+| 6 | Share sheet to the Beihilfe app | `…/06-teilen.png` | `…/06-teilen.png` |
+| 7 | Archiv | `…/07-archiv.png` | `…/07-archiv.png` |
 
-Upload them in this order. A share-sheet screenshot was dropped because the share sheet currently opens over a blank white page (app bug).
+Upload them in this order.
 
 ## App-Informationen
 

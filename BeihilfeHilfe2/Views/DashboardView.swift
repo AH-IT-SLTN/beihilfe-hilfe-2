@@ -186,7 +186,7 @@ struct DashboardView: View {
                 into: modelContext,
                 bundleManager: bundleManager
             )
-            openImportedInvoice(imported.first)
+            openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -204,7 +204,7 @@ struct DashboardView: View {
                 bundleManager: bundleManager,
                 prefix: prefix
             )
-            openImportedInvoice(imported.first)
+            openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -220,14 +220,16 @@ struct DashboardView: View {
                 into: modelContext,
                 bundleManager: bundleManager
             )
-            openImportedInvoice(imported.first)
+            openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private func openImportedInvoice(_ invoice: MedicalInvoice?) {
-        guard let invoice else { return }
+    /// Opens the detail view only for a single import so its OCR result can be checked;
+    /// batch imports stay on the current screen.
+    private func openImportedInvoice(from imported: [MedicalInvoice]) {
+        guard imported.count == 1, let invoice = imported.first else { return }
         selectedInvoice = invoice
         navigateToInvoice = true
     }
@@ -238,7 +240,7 @@ struct DashboardView: View {
 
         do {
             let imported = try await FolderWatcher.shared.scanWatchedFolder(in: modelContext)
-            openImportedInvoice(imported.first)
+            openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
         }

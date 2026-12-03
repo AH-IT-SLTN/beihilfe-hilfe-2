@@ -117,7 +117,7 @@ struct InvoicesListView: View {
                 into: modelContext,
                 bundleManager: bundleManager
             )
-            openImportedInvoice(imported.first)
+            openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -133,14 +133,16 @@ struct InvoicesListView: View {
                 bundleManager: bundleManager,
                 prefix: prefix
             )
-            openImportedInvoice(imported.first)
+            openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    private func openImportedInvoice(_ invoice: MedicalInvoice?) {
-        guard let invoice else { return }
+    /// Opens the detail view only for a single import so its OCR result can be checked;
+    /// batch imports stay on the current screen.
+    private func openImportedInvoice(from imported: [MedicalInvoice]) {
+        guard imported.count == 1, let invoice = imported.first else { return }
         selectedInvoice = invoice
         navigateToInvoice = true
     }
@@ -151,11 +153,11 @@ struct InvoiceRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(invoice.fileName)
+            Text(invoice.providerName ?? invoice.fileName)
                 .font(.headline)
             HStack {
-                if let provider = invoice.providerName {
-                    Text(provider)
+                if let subtitle {
+                    Text(subtitle)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
@@ -179,6 +181,14 @@ struct InvoiceRowView: View {
                 .background(statusColor.opacity(0.15), in: Capsule())
         }
         .padding(.vertical, 4)
+    }
+
+    /// Invoice date when recognized; falls back to the file name when the provider is the title.
+    private var subtitle: String? {
+        if let date = invoice.invoiceDate {
+            return date.formatted(date: .abbreviated, time: .omitted)
+        }
+        return invoice.providerName == nil ? nil : invoice.fileName
     }
 
     private var statusColor: Color {

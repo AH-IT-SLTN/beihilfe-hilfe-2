@@ -109,6 +109,7 @@ struct UploadBundleDetailView: View {
                 sharePayload = nil
             }
             .ignoresSafeArea()
+            .presentationDetents([.medium, .large])
         }
         .confirmationDialog(
             "Upload abschließen?",

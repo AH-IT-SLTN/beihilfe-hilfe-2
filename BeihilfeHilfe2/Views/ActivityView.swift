@@ -1,65 +1,21 @@
 import SwiftUI
 import UIKit
 
+/// Wraps `UIActivityViewController` so it can be shown directly as SwiftUI sheet content.
 struct ActivityView: UIViewControllerRepresentable {
     let activityItems: [Any]
     var onComplete: (() -> Void)?
 
-    func makeUIViewController(context: Context) -> UIViewController {
-        ShareHostingController(
-            activityItems: activityItems,
-            onComplete: onComplete
-        )
-    }
-
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
-}
-
-private final class ShareHostingController: UIViewController {
-    private let activityItems: [Any]
-    private let onComplete: (() -> Void)?
-    private var didPresent = false
-
-    init(activityItems: [Any], onComplete: (() -> Void)?) {
-        self.activityItems = activityItems
-        self.onComplete = onComplete
-        super.init(nibName: nil, bundle: nil)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        guard !didPresent else { return }
-        didPresent = true
-        presentShareSheet()
-    }
-
-    private func presentShareSheet() {
-        guard !activityItems.isEmpty else {
-            onComplete?()
-            dismiss(animated: true)
-            return
-        }
-
+    func makeUIViewController(context: Context) -> UIActivityViewController {
         let controller = UIActivityViewController(
             activityItems: activityItems,
             applicationActivities: nil
         )
-
-        controller.completionWithItemsHandler = { [weak self] _, _, _, _ in
-            self?.onComplete?()
+        controller.completionWithItemsHandler = { _, _, _, _ in
+            onComplete?()
         }
-
-        if let popover = controller.popoverPresentationController {
-            popover.sourceView = view
-            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
-            popover.permittedArrowDirections = []
-        }
-
-        present(controller, animated: true)
+        return controller
     }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }

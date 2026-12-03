@@ -42,7 +42,7 @@ flowchart LR
 2. OCR extracts amount, provider, and date where possible
 3. When the pending total reaches the threshold, an **Upload-Paket** is created
 4. Open the bundle → **An eBeihilfe / Portal teilen** → pick the target app
-5. After upload, tap **Als hochgeladen markieren & archivieren**
+5. After upload, tap **Hochgeladen & archivieren**
 
 ## Project structure
 

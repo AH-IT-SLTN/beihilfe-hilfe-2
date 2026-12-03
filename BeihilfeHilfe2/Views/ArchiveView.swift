@@ -26,6 +26,8 @@ struct ArchiveView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(bundle.transactionID)
                                     .font(.subheadline.monospaced())
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
                                 Text("\(bundle.invoices.count) Dokument(e) · \(CurrencyFormatter.string(from: bundle.totalAmount))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -39,6 +41,7 @@ struct ArchiveView: View {
                     }
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Archiv")
         }
     }

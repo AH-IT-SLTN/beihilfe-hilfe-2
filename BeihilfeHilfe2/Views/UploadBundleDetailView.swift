@@ -23,9 +23,14 @@ struct UploadBundleDetailView: View {
         bundle.status == .archived
     }
 
+    /// Documents in import order; the relationship array itself has no stable order.
+    private var sortedInvoices: [MedicalInvoice] {
+        bundle.invoices.sorted { $0.createdAt < $1.createdAt }
+    }
+
     var body: some View {
         List {
-            Section("Upload-Paket") {
+            Section("Details") {
                 LabeledContent("Transaktions-ID", value: bundle.transactionID)
                 LabeledContent("Status", value: bundle.status.displayName)
                 LabeledContent("Summe", value: CurrencyFormatter.string(from: bundle.totalAmount))
@@ -42,7 +47,7 @@ struct UploadBundleDetailView: View {
             }
 
             Section("Dokumente (\(bundle.invoices.count))") {
-                ForEach(bundle.invoices) { invoice in
+                ForEach(sortedInvoices) { invoice in
                     NavigationLink {
                         InvoiceDetailView(invoice: invoice)
                     } label: {
@@ -69,9 +74,22 @@ struct UploadBundleDetailView: View {
                         Button {
                             showMarkUploadedConfirmation = true
                         } label: {
-                            Label("Als hochgeladen markieren & archivieren", systemImage: "checkmark.circle.fill")
+                            Label("Hochgeladen & archivieren", systemImage: "checkmark.circle.fill")
                         }
                         .secondaryActionButton()
+                        // Attached to the button so the iPad popover points at it.
+                        .confirmationDialog(
+                            "Upload abschließen?",
+                            isPresented: $showMarkUploadedConfirmation,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Als hochgeladen markieren") {
+                                markAsUploaded()
+                            }
+                            Button("Abbrechen", role: .cancel) {}
+                        } message: {
+                            Text("Das Paket kommt ins Archiv.")
+                        }
                     }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -90,6 +108,18 @@ struct UploadBundleDetailView: View {
                         }
                         .secondaryActionButton()
                         .disabled(!canUnarchive)
+                        .confirmationDialog(
+                            "Aus Archiv holen?",
+                            isPresented: $showUnarchiveConfirmation,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Aus Archiv holen") {
+                                unarchive()
+                            }
+                            Button("Abbrechen", role: .cancel) {}
+                        } message: {
+                            Text("Rechnungen sind danach wieder bearbeitbar.")
+                        }
                     }
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -98,6 +128,7 @@ struct UploadBundleDetailView: View {
                 }
             }
         }
+        .readableContentWidth()
         .navigationTitle("Upload-Paket")
         .tint(AppTheme.primaryAction)
         .sheet(item: $sharePayload, onDismiss: {
@@ -110,30 +141,6 @@ struct UploadBundleDetailView: View {
             }
             .ignoresSafeArea()
             .presentationDetents([.medium, .large])
-        }
-        .confirmationDialog(
-            "Upload abschließen?",
-            isPresented: $showMarkUploadedConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Als hochgeladen markieren") {
-                markAsUploaded()
-            }
-            Button("Abbrechen", role: .cancel) {}
-        } message: {
-            Text("Das Paket \(bundle.transactionID) wird archiviert.")
-        }
-        .confirmationDialog(
-            "Aus Archiv holen?",
-            isPresented: $showUnarchiveConfirmation,
-            titleVisibility: .visible
-        ) {
-            Button("Aus Archiv holen") {
-                unarchive()
-            }
-            Button("Abbrechen", role: .cancel) {}
-        } message: {
-            Text("Das Paket \(bundle.transactionID) wird aus dem Archiv entfernt. Rechnungen können anschließend wieder bearbeitet werden.")
         }
         .alert("Fehler", isPresented: Binding(
             get: { errorMessage != nil },

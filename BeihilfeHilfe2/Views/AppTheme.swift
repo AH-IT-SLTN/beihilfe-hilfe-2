@@ -10,6 +10,30 @@ enum AppTheme {
 
     static let activeIcon = primaryAction
     static let inactiveIcon = Color(.systemGray3)
+
+    static let readableWidth: CGFloat = 720
+}
+
+private struct ReadableContentWidthModifier: ViewModifier {
+    let maxWidth: CGFloat
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @State private var containerWidth: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        // Compact layouts (iPhone) keep their default insets untouched.
+        if horizontalSizeClass == .regular, #available(iOS 18.0, *) {
+            content
+                .contentMargins(.horizontal, max(0, (containerWidth - maxWidth) / 2), for: .scrollContent)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    containerWidth = width
+                }
+        } else {
+            content
+        }
+    }
 }
 
 struct PrimaryActionButtonStyle: ButtonStyle {
@@ -68,6 +92,12 @@ extension View {
 
     func secondaryActionButton() -> some View {
         buttonStyle(SecondaryActionButtonStyle())
+    }
+
+    /// Limits scrollable content to a comfortable reading width on wide screens (iPad),
+    /// keeping the scroll area itself full width.
+    func readableContentWidth(_ maxWidth: CGFloat = AppTheme.readableWidth) -> some View {
+        modifier(ReadableContentWidthModifier(maxWidth: maxWidth))
     }
 
     func actionIconStyle(isActive: Bool) -> some View {

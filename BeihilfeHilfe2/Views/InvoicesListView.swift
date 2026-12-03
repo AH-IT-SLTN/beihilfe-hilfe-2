@@ -4,6 +4,7 @@ import UIKit
 
 struct InvoicesListView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query(sort: \MedicalInvoice.createdAt, order: .reverse)
     private var invoices: [MedicalInvoice]
 
@@ -43,6 +44,7 @@ struct InvoicesListView: View {
                     }
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Rechnungen")
             .tint(AppTheme.primaryAction)
             .navigationDestination(isPresented: $navigateToInvoice) {
@@ -62,7 +64,7 @@ struct InvoicesListView: View {
                 }
             }
             .sheet(isPresented: $showImportMenu) {
-                ImportSourcePickerSheet(includesFolder: false) { source in
+                ImportSourcePickerSheet(includesFolder: false, presenterSizeClass: horizontalSizeClass) { source in
                     handleImportSource(source)
                 }
             }

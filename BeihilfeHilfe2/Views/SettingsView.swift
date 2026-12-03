@@ -63,6 +63,7 @@ struct SettingsView: View {
                     LabeledContent("Transaktions-ID Format", value: "BH2-YYYYMMDD-XXXXXXXX")
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Einstellungen")
             .onAppear {
                 thresholdText = CurrencyFormatter.string(from: settings.thresholdAmount)

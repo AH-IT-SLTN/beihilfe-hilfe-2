@@ -86,9 +86,6 @@ struct InvoiceDetailView: View {
             }
 
             Section("Dokument") {
-                LabeledContent("Dateiname", value: invoice.fileName)
-                LabeledContent("Status", value: invoice.status.displayName)
-
                 if let provider = invoice.providerName {
                     LabeledContent("Anbieter", value: provider)
                 }
@@ -97,8 +94,17 @@ struct InvoiceDetailView: View {
                     LabeledContent("Datum", value: invoiceDate.formatted(date: .long, time: .omitted))
                 }
 
+                LabeledContent("Status", value: invoice.status.displayName)
+
                 if let bundle = invoice.uploadBundle {
                     LabeledContent("Transaktions-ID", value: bundle.transactionID)
+                }
+
+                LabeledContent("Dateiname") {
+                    Text(invoice.fileName)
+                        .font(.footnote)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
 
                 Button {
@@ -117,6 +123,7 @@ struct InvoiceDetailView: View {
                 }
             }
         }
+        .readableContentWidth()
         .navigationTitle("Rechnung")
         .tint(AppTheme.primaryAction)
         .toolbar {

@@ -4,9 +4,14 @@ import UIKit
 
 struct DashboardView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Query(filter: #Predicate<MedicalInvoice> { $0.statusRaw == "pending" })
     private var pendingInvoices: [MedicalInvoice]
-    @Query(filter: #Predicate<UploadBundle> { $0.statusRaw == "ready" })
+    @Query(
+        filter: #Predicate<UploadBundle> { $0.statusRaw == "ready" },
+        sort: \UploadBundle.createdAt,
+        order: .reverse
+    )
     private var readyBundles: [UploadBundle]
     @Query private var settingsList: [AppSettings]
 
@@ -42,6 +47,7 @@ struct DashboardView: View {
                 }
                 .padding()
             }
+            .readableContentWidth()
             .navigationTitle("Beihilfe Hilfe 2.0")
             .tint(AppTheme.primaryAction)
             .navigationDestination(isPresented: $navigateToInvoice) {
@@ -50,7 +56,7 @@ struct DashboardView: View {
                 }
             }
             .sheet(isPresented: $showImportMenu) {
-                ImportSourcePickerSheet(includesFolder: true) { source in
+                ImportSourcePickerSheet(includesFolder: true, presenterSizeClass: horizontalSizeClass) { source in
                     handleImportSource(source)
                 }
             }
@@ -152,6 +158,8 @@ struct DashboardView: View {
                     } label: {
                         BundleRowView(bundle: bundle)
                     }
+                    // Plain style keeps the row's own colors instead of tinting the whole label.
+                    .buttonStyle(.plain)
                 }
             }
         }
@@ -249,24 +257,42 @@ struct DashboardView: View {
 
 struct BundleRowView: View {
     let bundle: UploadBundle
+    /// Draws the row as a standalone card; disable inside a `List`, which provides its own cell.
+    var showsCardBackground = true
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(bundle.transactionID)
                     .font(.subheadline.monospaced())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 Text("\(bundle.invoices.count) Dokument(e) · \(CurrencyFormatter.string(from: bundle.totalAmount))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Spacer()
+            Spacer(minLength: 0)
             Text(bundle.status.displayName)
                 .font(.caption)
+                .lineLimit(1)
+                .fixedSize()
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
-                .background(.blue.opacity(0.15), in: Capsule())
+                .background(statusColor.opacity(0.15), in: Capsule())
         }
-        .padding()
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding(showsCardBackground ? 16 : 0)
+        .background {
+            if showsCardBackground {
+                RoundedRectangle(cornerRadius: 12).fill(.regularMaterial)
+            }
+        }
+    }
+
+    private var statusColor: Color {
+        switch bundle.status {
+        case .ready: .blue
+        case .uploaded: .green
+        case .archived: .gray
+        }
     }
 }

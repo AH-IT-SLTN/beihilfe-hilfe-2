@@ -28,11 +28,12 @@ struct UploadBundlesView: View {
                         NavigationLink {
                             UploadBundleDetailView(bundle: bundle)
                         } label: {
-                            BundleRowView(bundle: bundle)
+                            BundleRowView(bundle: bundle, showsCardBackground: false)
                         }
                     }
                 }
             }
+            .readableContentWidth()
             .navigationTitle("Upload-Aufgaben")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

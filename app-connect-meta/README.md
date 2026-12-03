@@ -11,7 +11,7 @@ Primary language: **Deutsch (de-DE)**.
 | Product name | `BeihilfeHilfe2` | |
 | Display name (home screen) | `Beihilfe Hilfe 2.0` | `Info.plist` → `CFBundleDisplayName` |
 | Marketing version | `1.0` | `MARKETING_VERSION`, read by `Info.plist` via `$(MARKETING_VERSION)`. Matches App Store Connect |
-| Build number | `5` | `CURRENT_PROJECT_VERSION`, read via `$(CURRENT_PROJECT_VERSION)`. Increase for every upload |
+| Build number | `6` | `CURRENT_PROJECT_VERSION`, read via `$(CURRENT_PROJECT_VERSION)`. Increase for every upload |
 | Team | `5WTMYZ3FY7`, Automatic signing | |
 | Deployment target | iOS 17.0 | |
 | Devices | iPhone + iPad (`1,2`) | iPad screenshots are required |
@@ -26,7 +26,7 @@ Primary language: **Deutsch (de-DE)**.
 
 ### Resolved issues (3 Dec 2026)
 
-1. ~~Version mismatch 1.0.0 vs 1.0~~: `Info.plist` now uses `$(MARKETING_VERSION)` / `$(CURRENT_PROJECT_VERSION)`; version `1.0`, build `5`.
+1. ~~Version mismatch 1.0.0 vs 1.0~~: `Info.plist` now uses `$(MARKETING_VERSION)` / `$(CURRENT_PROJECT_VERSION)`; version `1.0`, build `6`.
 2. ~~Export compliance~~: `ITSAppUsesNonExemptEncryption = NO` added.
 3. ~~Baked-in rounded icon corners~~: the icon is now a full-bleed square. Only the white corner pixels were changed.
 4. ~~Misleading hero image~~: `Marketing/AppStore/hero-16x9.png` is marked as not for App Store use in `Marketing/README.md`.

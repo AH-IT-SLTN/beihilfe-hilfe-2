@@ -6,7 +6,7 @@ Beihilfe Hilfe 2.0 is a local organizer for medical invoices used by German civi
 - OCR runs on-device via Apple Vision. No data leaves the device; there is no backend.
 - To test: tap "Rechnung importieren" on the "Übersicht" tab and choose Camera, Photos or Files. Any image or PDF containing a euro amount works (e.g. a photo of a receipt).
 - When the pending total reaches the threshold (default 250 €, adjustable in "Einstellungen"), an upload bundle appears under "Uploads". Open it and tap "An eBeihilfe / Portal teilen" to open the standard iOS share sheet.
-- Tap "Als hochgeladen markieren & archivieren" to move the bundle to "Archiv".
+- Tap "Hochgeladen & archivieren" to move the bundle to "Archiv".
 
 The app does not submit claims itself and is not affiliated with any government agency; it hands documents to other apps via the system share sheet.
 

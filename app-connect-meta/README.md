@@ -86,6 +86,12 @@ imported via the Photos picker with on-device OCR:
 
 Upload them in this order.
 
+**iPhone 6.1″/6.3″ slot** (App Store Connect asks for 1179×2556 or 1206×2622):
+use `screenshots/iphone-6.3/` (1206×2622). These are the 6.9″ captures scaled down; the aspect ratios match within 0.1 %.
+
+All screenshots are opaque PNGs without an alpha channel (required by App Store Connect).
+To flatten new simulator captures, redraw them onto an opaque context (see `/tmp`-style helper in the commit history) or export as JPEG.
+
 ## App-Informationen
 
 | Field | Recommendation |

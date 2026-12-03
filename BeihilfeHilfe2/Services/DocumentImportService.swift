@@ -124,7 +124,7 @@ final class DocumentImportService {
         }
 
         var fileURLs: [URL] = []
-        for case let fileURL as URL in enumerator {
+        for case let fileURL as URL in enumerator.allObjects {
             guard supportedExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
             fileURLs.append(fileURL)
         }

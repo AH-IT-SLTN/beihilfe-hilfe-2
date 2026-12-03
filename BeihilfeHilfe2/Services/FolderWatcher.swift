@@ -53,7 +53,7 @@ final class FolderWatcher {
         }
 
         var newURLs: [URL] = []
-        for case let fileURL as URL in enumerator {
+        for case let fileURL as URL in enumerator.allObjects {
             guard supportedExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
             guard !existingFileNames.contains(fileURL.lastPathComponent) else { continue }
             newURLs.append(fileURL)

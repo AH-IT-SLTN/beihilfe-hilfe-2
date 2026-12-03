@@ -70,6 +70,10 @@ Minimalist pastel logo and App Store artwork live in `BeihilfeHilfe2/Marketing/`
 - The eBeihilfe app has no public upload API; sharing uses the standard iOS share sheet
 - All data stays on device (SwiftData + local file copies)
 
+## Datenschutz
+
+See [DATENSCHUTZ.md](DATENSCHUTZ.md). App Store metadata lives in [`app-connect-meta/`](app-connect-meta/README.md).
+
 ## License
 
 See [LICENSE](LICENSE).

@@ -1,0 +1,6 @@
+Erste Version von Beihilfe Hilfe 2.0:
+• Rechnungen per Kamera, Fotos oder Dateien-App importieren
+• Lokale Texterkennung (OCR) für Betrag, Praxis und Datum
+• Automatische Upload-Pakete ab einstellbarer Schwelle
+• Teilen an eBeihilfe- und Portal-Apps
+• Archiv für hochgeladene Pakete

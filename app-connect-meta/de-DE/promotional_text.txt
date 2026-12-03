@@ -1,0 +1,1 @@
+Rechnungen fotografieren oder importieren, Beträge lokal per OCR erkennen und Upload-Pakete schnüren, sobald deine Schwelle erreicht ist. Alles bleibt auf dem Gerät.

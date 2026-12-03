@@ -18,14 +18,16 @@ Minimalist pastel artwork for **Beihilfe Hilfe 2.0**.
 |------|------|---------|
 | `../Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` | 1024×1024 | **App Store icon** (required) |
 | `logo-mark.png` | 1:1 | Standalone logo mark (splash, docs) |
-| `AppStore/hero-16x9.png` | 16:9 | Promotional banner / website / social |
+| `AppStore/hero-16x9.png` | 16:9 | Website / social only, **not for App Store** (see note below) |
 | `AppStore/screenshot-frame-9x16.png` | 9:16 | Screenshot marketing frame template |
+
+> **Note:** `hero-16x9.png` shows the line "Alle Dokumente werden verschlüsselt übertragen", which is not accurate: the app transmits nothing itself. Don't use it in App Store metadata (Guideline 2.3.1). App Store header and search artwork lives in `/app-connect-meta/artwork/`.
 
 ## App Store Connect checklist
 
 ### Required
 - [x] App Icon 1024×1024 PNG (no transparency, no rounded corners)
-- [ ] Screenshots per device size (capture from simulator/device, optionally composite into `screenshot-frame-9x16.png`)
+- [ ] Screenshots per device size (see `/app-connect-meta/README.md`) (capture from simulator/device, optionally composite into `screenshot-frame-9x16.png`)
 
 ### Recommended screenshot sizes (iPhone)
 - 6.7" — 1290 × 2796 px (iPhone 15 Pro Max)

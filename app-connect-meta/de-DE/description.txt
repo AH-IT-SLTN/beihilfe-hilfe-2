@@ -1,0 +1,29 @@
+Beihilfe Hilfe 2.0 sammelt deine Arzt- und Apothekenrechnungen an einem Ort, erkennt die Beträge direkt auf deinem iPhone und sagt dir, wann sich ein Beihilfe-Antrag lohnt.
+
+RECHNUNGEN EINFACH ERFASSEN
+• Rechnung mit der Kamera fotografieren
+• Bilder aus der Fotomediathek übernehmen
+• PDFs und Bilder aus der Dateien-App importieren, auch ganze Ordner
+• Einen Ordner überwachen und neue Rechnungen mit einem Tipp einlesen
+
+LOKALE TEXTERKENNUNG
+Die Texterkennung (OCR) läuft vollständig auf deinem Gerät. Betrag, Praxis und Rechnungsdatum werden automatisch vorgeschlagen und lassen sich jederzeit korrigieren.
+
+AUTOMATISCHE UPLOAD-PAKETE
+Lege eine Schwelle fest, zum Beispiel 250 €. Sobald deine offenen Rechnungen diesen Betrag erreichen, erstellt die App ein Upload-Paket mit eindeutiger Transaktions-ID. In der Übersicht siehst du jederzeit, wie viel bereits gesammelt ist.
+
+TEILEN AN DEINE BEIHILFE-APP
+Über das iOS-Teilen-Menü gibst du alle Dokumente eines Pakets an die App deiner Beihilfestelle oder an ein Portal weiter, etwa die eBeihilfe-App.
+
+ARCHIV
+Markiere ein Paket als hochgeladen. Es wandert samt Rechnungen ins Archiv, sodass du den Überblick behältst, was bereits eingereicht wurde. Versehentlich archivierte Pakete holst du mit einem Tipp zurück.
+
+DEINE DATEN BLEIBEN BEI DIR
+• Kein Konto, keine Anmeldung
+• Keine Cloud-Verarbeitung, keine Werbung, kein Tracking
+• Alle Rechnungen und Daten werden nur lokal auf deinem Gerät gespeichert
+• Open Source: Der Quellcode ist öffentlich auf GitHub einsehbar
+
+Datenschutzerklärung: https://github.com/AH-IT-SLTN/beihilfe-hilfe-2/blob/main/DATENSCHUTZ.md
+
+Hinweis: Beihilfe Hilfe 2.0 ist ein unabhängiges Hilfsmittel zur Organisation deiner Belege. Die App steht in keiner Verbindung zu einer Beihilfestelle oder Behörde und reicht keine Anträge selbst ein. Bitte prüfe erkannte Beträge vor dem Einreichen.

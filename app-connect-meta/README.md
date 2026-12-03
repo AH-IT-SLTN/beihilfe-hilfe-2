@@ -90,7 +90,7 @@ Upload them in this order.
 use `screenshots/iphone-6.3/` (1206×2622). These are the 6.9″ captures scaled down; the aspect ratios match within 0.1 %.
 
 All screenshots are opaque PNGs without an alpha channel (required by App Store Connect).
-To flatten new simulator captures, redraw them onto an opaque context (see `/tmp`-style helper in the commit history) or export as JPEG.
+To flatten new simulator captures: `swift app-connect-meta/tools/flatten_screenshots.swift app-connect-meta/screenshots/*/*.png`
 
 ## App-Informationen
 

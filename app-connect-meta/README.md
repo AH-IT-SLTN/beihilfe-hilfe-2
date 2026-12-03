@@ -70,11 +70,20 @@ Simulators have been created for the required sizes (iOS 27.2 runtime):
 - `Screenshots iPhone 6.9` (iPhone 17 Pro Max, 1320×2868)
 - `Screenshots iPad 13` (iPad Pro 13-inch M5, 2064×2752)
 
-Use real app UI only. Required sizes:
-- iPhone 6.9" — 1320×2868 (or 6.5" 1284×2778)
-- iPad 13" — 2064×2752 (required because the app supports iPad)
+Captured from the real app (German locale, status bar 9:41), using the fictitious invoices in
+`screenshots/sample-invoices/` (regenerate with `swift app-connect-meta/tools/render_sample_invoices.swift <dir>`),
+imported via the Photos picker with on-device OCR:
 
-Suggested sequence: 1) Übersicht with progress to 250 € · 2) Import sheet (camera/photos/files/folder) · 3) Invoice detail with OCR amount · 4) Upload bundle with transaction ID · 5) Share sheet · 6) Archiv.
+| # | Screen | iPhone 6.9" (1320×2868) | iPad 13" (2064×2752) |
+|---|---|---|---|
+| 1 | Übersicht – progress to 250 € + ready bundle | `screenshots/iphone-6.9/01-uebersicht.png` | `screenshots/ipad-13/01-uebersicht.png` |
+| 2 | Import chooser (Kamera/Fotos/Dateien/Ordner) | `…/02-import.png` | `…/02-import.png` |
+| 3 | Rechnungen list | `…/03-rechnungen.png` | `…/03-rechnungen.png` |
+| 4 | Invoice detail with OCR result | `…/04-rechnung-detail.png` | `…/04-rechnung-detail.png` |
+| 5 | Upload-Paket with transaction ID | `…/05-upload-paket.png` | `…/05-upload-paket.png` |
+| 6 | Archiv | `…/06-archiv.png` | `…/06-archiv.png` |
+
+Upload them in this order. A share-sheet screenshot was dropped because the share sheet currently opens over a blank white page (app bug).
 
 ## App-Informationen
 

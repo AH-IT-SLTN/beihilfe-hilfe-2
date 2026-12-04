@@ -11,8 +11,9 @@ import Foundation
 actor EBeihilfeClient {
     /// Server addresses and OAuth client of the web portal. They are not compiled in but read from
     /// the portal's public `app-config.json` before every login, so a changed client secret or
-    /// server address is picked up automatically.
-    struct Configuration: Sendable, Equatable {
+    /// server address is picked up automatically. The last successfully loaded copy is kept and
+    /// used only after the user acknowledged that the live file could not be loaded.
+    struct Configuration: Codable, Sendable, Equatable {
         let authServer: URL
         let resourceServer: URL
         let clientID: String
@@ -37,6 +38,68 @@ actor EBeihilfeClient {
             self.clientID = clientID
             self.clientSecret = clientSecret
         }
+    }
+
+    /// Result of `resolveConfiguration()`: the configuration to use, plus a warning to show and
+    /// have acknowledged when it is a stored copy instead of the live file.
+    struct ResolvedConfiguration: Sendable {
+        let configuration: Configuration
+        let warning: String?
+    }
+
+    private struct StoredConfiguration: Codable {
+        let configuration: Configuration
+        let loadedAt: Date
+    }
+
+    private static let storedConfigurationKey = "ebeihilfe.lastPortalConfiguration"
+
+    /// Loads the live portal configuration and remembers it. If that fails but an earlier copy
+    /// exists, returns the copy together with a warning; without a copy the error is thrown.
+    static func resolveConfiguration() async throws -> ResolvedConfiguration {
+        do {
+            let live = try await fetchLiveConfiguration()
+            if let data = try? JSONEncoder().encode(StoredConfiguration(configuration: live, loadedAt: Date())) {
+                UserDefaults.standard.set(data, forKey: storedConfigurationKey)
+            }
+            return ResolvedConfiguration(configuration: live, warning: nil)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            guard let data = UserDefaults.standard.data(forKey: storedConfigurationKey),
+                  let stored = try? JSONDecoder().decode(StoredConfiguration.self, from: data) else {
+                throw error
+            }
+            let date = stored.loadedAt.formatted(date: .abbreviated, time: .shortened)
+            let warning = error.localizedDescription
+                + "\n\nDie App kann die zuletzt geladenen Verbindungsdaten vom \(date) verwenden. Falls sie sich inzwischen geändert haben, schlägt die Anmeldung fehl."
+            return ResolvedConfiguration(configuration: stored.configuration, warning: warning)
+        }
+    }
+
+    private static func fetchLiveConfiguration() async throws -> Configuration {
+        var request = URLRequest(url: Configuration.portalConfigURL)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.timeoutInterval = 20
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await URLSession(configuration: .ephemeral).data(for: request)
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch {
+            throw EBeihilfeError.portalUnreachable(error.localizedDescription)
+        }
+
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else {
+            throw EBeihilfeError.portalUnreachable("HTTP \(status)")
+        }
+        guard let configuration = Configuration(appConfig: data) else {
+            throw EBeihilfeError.configurationInvalid
+        }
+        return configuration
     }
 
     struct Stammdaten: Sendable, Equatable {
@@ -341,33 +404,13 @@ actor EBeihilfeClient {
         return session
     }
 
-    /// Fetches the portal's current `app-config.json`. There is deliberately no stale fallback:
-    /// the file lives on the same server as the login, so if it is unreachable, so is eBeihilfe.
+    /// Uses the configuration passed in `init`, otherwise the live portal configuration — never the
+    /// stored copy. Callers that want the acknowledged fallback use `resolveConfiguration()` first.
     private func loadConfiguration() async throws -> Configuration {
         if let configuration { return configuration }
-
-        var request = URLRequest(url: Configuration.portalConfigURL)
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await urlSession.data(for: request)
-        } catch let error as URLError where error.code == .cancelled {
-            throw CancellationError()
-        } catch {
-            throw EBeihilfeError.portalUnreachable(error.localizedDescription)
-        }
-
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else {
-            throw EBeihilfeError.portalUnreachable("HTTP \(status)")
-        }
-        guard let loaded = Configuration(appConfig: data) else {
-            throw EBeihilfeError.configurationInvalid
-        }
-        configuration = loaded
-        return loaded
+        let live = try await Self.fetchLiveConfiguration()
+        configuration = live
+        return live
     }
 
     private func discoverTokenEndpoint(authServer: URL) async throws -> URL {

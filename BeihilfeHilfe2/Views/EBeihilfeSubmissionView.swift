@@ -11,6 +11,8 @@ struct EBeihilfeSubmissionView: View {
 
     @State private var phase: Phase = .review
     @State private var submissionTask: Task<Void, Never>?
+    /// Set when the live portal configuration could not be loaded and a stored copy awaits acknowledgement.
+    @State private var configurationFallback: EBeihilfeClient.ResolvedConfiguration?
 
     /// The portal only accepts submissions from this amount on.
     private static let minimumCents = 25_000
@@ -95,6 +97,23 @@ struct EBeihilfeSubmissionView: View {
                 }
             }
             .interactiveDismissDisabled(isRunning)
+            .alert(
+                "eBeihilfe-Portal nicht erreichbar",
+                isPresented: Binding(
+                    get: { configurationFallback != nil },
+                    set: { if !$0 { configurationFallback = nil } }
+                ),
+                presenting: configurationFallback
+            ) { fallback in
+                Button("Verstanden") {
+                    runSubmission(with: fallback.configuration)
+                }
+                Button("Abbrechen", role: .cancel) {
+                    phase = .review
+                }
+            } message: { fallback in
+                Text(fallback.warning ?? "")
+            }
         }
     }
 
@@ -164,8 +183,30 @@ struct EBeihilfeSubmissionView: View {
 
     // MARK: Submission
 
+    /// Loads the portal configuration first; a stored copy is only used after the user acknowledged it.
     private func startSubmission() {
-        guard let credentials else { return }
+        submissionTask = Task {
+            phase = .running("Verbindung zu eBeihilfe wird vorbereitet…", fraction: nil)
+            do {
+                let resolved = try await EBeihilfeClient.resolveConfiguration()
+                if resolved.warning != nil {
+                    configurationFallback = resolved
+                } else {
+                    runSubmission(with: resolved.configuration)
+                }
+            } catch is CancellationError {
+                phase = .failed("Abgebrochen. Es wurde nichts eingereicht.")
+            } catch {
+                phase = .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    private func runSubmission(with configuration: EBeihilfeClient.Configuration) {
+        guard let credentials else {
+            phase = .review
+            return
+        }
 
         let fileURLs = invoices.map { importService.resolvedURL(for: $0) }
         guard !fileURLs.contains(where: { $0 == nil }) else {
@@ -182,7 +223,7 @@ struct EBeihilfeSubmissionView: View {
         let documentCount = invoices.count
 
         submissionTask = Task {
-            let client = EBeihilfeClient()
+            let client = EBeihilfeClient(configuration: configuration)
             do {
                 phase = .running("Seiten werden vorbereitet…", fraction: nil)
                 let belege = try await Task.detached(priority: .userInitiated) {

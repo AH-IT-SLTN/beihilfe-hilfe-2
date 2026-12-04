@@ -13,6 +13,8 @@ struct EBeihilfeProfileView: View {
     @State private var isCheckingConnection = false
     @State private var connectionResult: String?
     @State private var errorMessage: String?
+    /// Set when the live portal configuration could not be loaded and a stored copy awaits acknowledgement.
+    @State private var configurationFallback: EBeihilfeClient.ResolvedConfiguration?
 
     @FocusState private var focusedField: Field?
 
@@ -52,6 +54,21 @@ struct EBeihilfeProfileView: View {
         .onChange(of: settings.rentenMitteilungRaw) { _, _ in saveSettings() }
         .onChange(of: settings.pensionRecipientSince) { _, _ in saveSettings() }
         .onChange(of: settings.objectsToTelework) { _, _ in saveSettings() }
+        .alert(
+            "eBeihilfe-Portal nicht erreichbar",
+            isPresented: Binding(
+                get: { configurationFallback != nil },
+                set: { if !$0 { configurationFallback = nil } }
+            ),
+            presenting: configurationFallback
+        ) { fallback in
+            Button("Verstanden") {
+                Task { await runConnectionCheck(with: fallback.configuration) }
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: { fallback in
+            Text(fallback.warning ?? "")
+        }
         .alert("Fehler", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -216,11 +233,32 @@ struct EBeihilfeProfileView: View {
 
     private func checkConnection() async {
         focusedField = nil
-        isCheckingConnection = true
         connectionResult = nil
+        isCheckingConnection = true
+
+        let resolved: EBeihilfeClient.ResolvedConfiguration
+        do {
+            resolved = try await EBeihilfeClient.resolveConfiguration()
+        } catch {
+            isCheckingConnection = false
+            errorMessage = error.localizedDescription
+            return
+        }
+
+        if resolved.warning != nil {
+            // Continue only after the user acknowledged the stored configuration.
+            isCheckingConnection = false
+            configurationFallback = resolved
+            return
+        }
+        await runConnectionCheck(with: resolved.configuration)
+    }
+
+    private func runConnectionCheck(with configuration: EBeihilfeClient.Configuration) async {
+        isCheckingConnection = true
         defer { isCheckingConnection = false }
 
-        let client = EBeihilfeClient()
+        let client = EBeihilfeClient(configuration: configuration)
         do {
             try await client.login(credentials)
             let stammdaten = try await client.stammdaten()

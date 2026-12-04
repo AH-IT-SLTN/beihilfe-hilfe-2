@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 70;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -16,6 +16,7 @@
 		6670829530C2C3D50053F371 /* EBeihilfeProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */; };
 		6670829730C2C4110053F371 /* EBeihilfeSubmissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */; };
 		6670829930C2CDA80053F371 /* InboxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829830C2CDA80053F371 /* InboxService.swift */; };
+		667082A830C2D3CB0053F371 /* ShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6670829E30C2D3CA0053F371 /* ShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A10000000000000000000001 /* BeihilfeHilfe2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* BeihilfeHilfe2App.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ContentView.swift */; };
 		A10000000000000000000003 /* MedicalInvoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* MedicalInvoice.swift */; };
@@ -49,6 +50,30 @@
 		A1000000000000000000001F /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* ActivityView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		667082A630C2D3CB0053F371 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A70000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6670829D30C2D3CA0053F371;
+			remoteInfo = ShareExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		667082A930C2D3CB0053F371 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				667082A830C2D3CB0053F371 /* ShareExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		6670828830C2C16E0053F371 /* DistributionChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistributionChannel.swift; sourceTree = "<group>"; };
 		6670828A30C2C2900053F371 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
@@ -58,7 +83,9 @@
 		6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeMetadata.swift; sourceTree = "<group>"; };
 		6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeProfileView.swift; sourceTree = "<group>"; };
 		6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeSubmissionView.swift; sourceTree = "<group>"; };
-		6670829830C2CDA80053F371 /* InboxService.swift */ = {isa = PBXFileReference; path = InboxService.swift; sourceTree = "<group>"; };
+		6670829830C2CDA80053F371 /* InboxService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxService.swift; sourceTree = "<group>"; };
+		6670829E30C2D3CA0053F371 /* ShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		667082AE30C2D3DC0053F371 /* BeihilfeHilfe2.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BeihilfeHilfe2.entitlements; sourceTree = "<group>"; };
 		A20000000000000000000001 /* BeihilfeHilfe2App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeihilfeHilfe2App.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* MedicalInvoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicalInvoice.swift; sourceTree = "<group>"; };
@@ -94,7 +121,28 @@
 		A30000000000000000000001 /* BeihilfeHilfe2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BeihilfeHilfe2.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		667082AC30C2D3CB0053F371 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6670829D30C2D3CA0053F371 /* ShareExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		6670829F30C2D3CA0053F371 /* ShareExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (667082AC30C2D3CB0053F371 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = ShareExtension; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		6670829B30C2D3CA0053F371 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A40000000000000000000001 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -109,6 +157,7 @@
 			isa = PBXGroup;
 			children = (
 				A50000000000000000000002 /* BeihilfeHilfe2 */,
+				6670829F30C2D3CA0053F371 /* ShareExtension */,
 				A50000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -116,6 +165,7 @@
 		A50000000000000000000002 /* BeihilfeHilfe2 */ = {
 			isa = PBXGroup;
 			children = (
+				667082AE30C2D3DC0053F371 /* BeihilfeHilfe2.entitlements */,
 				A20000000000000000000001 /* BeihilfeHilfe2App.swift */,
 				A50000000000000000000004 /* Models */,
 				A50000000000000000000005 /* Services */,
@@ -131,6 +181,7 @@
 			isa = PBXGroup;
 			children = (
 				A30000000000000000000001 /* BeihilfeHilfe2.app */,
+				6670829E30C2D3CA0053F371 /* ShareExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -204,6 +255,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		6670829D30C2D3CA0053F371 /* ShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 667082AD30C2D3CB0053F371 /* Build configuration list for PBXNativeTarget "ShareExtension" */;
+			buildPhases = (
+				6670829A30C2D3CA0053F371 /* Sources */,
+				6670829B30C2D3CA0053F371 /* Frameworks */,
+				6670829C30C2D3CA0053F371 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				6670829F30C2D3CA0053F371 /* ShareExtension */,
+			);
+			name = ShareExtension;
+			packageProductDependencies = (
+			);
+			productName = ShareExtension;
+			productReference = 6670829E30C2D3CA0053F371 /* ShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		A60000000000000000000001 /* BeihilfeHilfe2 */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A80000000000000000000003 /* Build configuration list for PBXNativeTarget "BeihilfeHilfe2" */;
@@ -211,10 +284,12 @@
 				A60000000000000000000002 /* Sources */,
 				A40000000000000000000001 /* Frameworks */,
 				A60000000000000000000003 /* Resources */,
+				667082A930C2D3CB0053F371 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				667082A730C2D3CB0053F371 /* PBXTargetDependency */,
 			);
 			name = BeihilfeHilfe2;
 			productName = BeihilfeHilfe2;
@@ -231,6 +306,9 @@
 				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
+					6670829D30C2D3CA0053F371 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					A60000000000000000000001 = {
 						CreatedOnToolsVersion = 15.0;
 					};
@@ -250,11 +328,19 @@
 			projectRoot = "";
 			targets = (
 				A60000000000000000000001 /* BeihilfeHilfe2 */,
+				6670829D30C2D3CA0053F371 /* ShareExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		6670829C30C2D3CA0053F371 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A60000000000000000000003 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -266,6 +352,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		6670829A30C2D3CA0053F371 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A60000000000000000000002 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -314,7 +407,77 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		667082A730C2D3CB0053F371 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6670829D30C2D3CA0053F371 /* ShareExtension */;
+			targetProxy = 667082A630C2D3CB0053F371 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		667082AA30C2D3CB0053F371 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Beihilfe Hilfe 2.0";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.beihilfehilfe2.app.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		667082AB30C2D3CB0053F371 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ShareExtension/ShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 15;
+				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ShareExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Beihilfe Hilfe 2.0";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.beihilfehilfe2.app.ShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		A90000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -445,8 +608,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BeihilfeHilfe2/BeihilfeHilfe2.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -458,6 +622,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.beihilfehilfe2.app;
 				PRODUCT_NAME = BeihilfeHilfe2;
+				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
@@ -471,8 +636,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = BeihilfeHilfe2/BeihilfeHilfe2.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -484,6 +650,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = de.beihilfehilfe2.app;
 				PRODUCT_NAME = BeihilfeHilfe2;
+				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
@@ -495,6 +662,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		667082AD30C2D3CB0053F371 /* Build configuration list for PBXNativeTarget "ShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				667082AA30C2D3CB0053F371 /* Debug */,
+				667082AB30C2D3CB0053F371 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		A80000000000000000000001 /* Build configuration list for PBXProject "BeihilfeHilfe2" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

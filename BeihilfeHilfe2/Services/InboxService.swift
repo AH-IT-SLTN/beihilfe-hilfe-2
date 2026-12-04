@@ -1,15 +1,18 @@
 import Foundation
 import SwiftData
 
-/// The "Eingang" folder inside the app's Documents directory, visible in the Files app under
-/// "Auf meinem iPhone → Beihilfe Hilfe 2.0". Anything saved there via "In Dateien sichern" is
-/// imported the next time the app becomes active.
+/// Imports shared receipts whenever the app becomes active, from two places:
+/// - the "Eingang" folder in the app's Documents directory, visible in the Files app under
+///   "Auf meinem iPhone → Beihilfe Hilfe 2.0" (filled via "In Dateien sichern"), and
+/// - the shared App Group inbox filled by the share extension, one subfolder per shared item.
 @MainActor
 final class InboxService {
     static let shared = InboxService()
 
     nonisolated static let folderName = "Eingang"
     nonisolated static let rejectedFolderName = "Nicht importiert"
+    /// Must match `ShareViewController.appGroupIdentifier` in the share extension.
+    nonisolated static let appGroupIdentifier = "group.de.beihilfehilfe2.app"
 
     struct Result {
         var importedCount = 0
@@ -19,7 +22,7 @@ final class InboxService {
         var message: String? {
             var parts: [String] = []
             if importedCount > 0 {
-                parts.append("\(importedCount) Beleg(e) aus „\(InboxService.folderName)“ importiert.")
+                parts.append("\(importedCount) geteilte(r) Beleg(e) importiert.")
             }
             if !duplicates.isEmpty {
                 parts.append("\(duplicates.count) Duplikat(e) übersprungen und entfernt:\n" + duplicates.joined(separator: "\n"))
@@ -37,6 +40,12 @@ final class InboxService {
 
     var inboxURL: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(Self.folderName, isDirectory: true)
+    }
+
+    /// Inbox the share extension writes to; nil if the App Group is not available.
+    private var sharedInboxURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: Self.appGroupIdentifier)?
             .appendingPathComponent(Self.folderName, isDirectory: true)
     }
 
@@ -60,15 +69,22 @@ final class InboxService {
 
         ensureFolderExists()
         let fileManager = FileManager.default
-        let files = (try? fileManager.contentsOfDirectory(
-            at: inboxURL,
-            includingPropertiesForKeys: [.isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        )) ?? []
 
-        for file in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-            // Only top-level files; the "Nicht importiert" folder is skipped.
-            guard (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else { continue }
+        // Top-level files of the visible inbox; the "Nicht importiert" folder is skipped.
+        var files = regularFiles(in: inboxURL)
+        // Each item shared via the extension sits in its own subfolder of the App Group inbox.
+        if let sharedInboxURL {
+            for folder in directories(in: sharedInboxURL) {
+                let contents = regularFiles(in: folder)
+                if contents.isEmpty {
+                    try? fileManager.removeItem(at: folder)
+                }
+                files.append(contentsOf: contents)
+            }
+        }
+
+        for file in files {
+            defer { removeSharedItemFolderIfEmpty(containing: file) }
 
             guard DocumentImportService.supportedExtensions.contains(file.pathExtension.lowercased()) else {
                 reject(file, into: &result)
@@ -100,6 +116,36 @@ final class InboxService {
         return result
     }
 
+    private func regularFiles(in folder: URL) -> [URL] {
+        let contents = (try? FileManager.default.contentsOfDirectory(
+            at: folder,
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsHiddenFiles]
+        )) ?? []
+        return contents
+            .filter { (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    private func directories(in folder: URL) -> [URL] {
+        let contents = (try? FileManager.default.contentsOfDirectory(
+            at: folder,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        )) ?? []
+        return contents.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+    }
+
+    /// Shared items live in a per-item folder; drop it once its file has been handled.
+    private func removeSharedItemFolderIfEmpty(containing file: URL) {
+        guard let sharedInboxURL else { return }
+        let folder = file.deletingLastPathComponent()
+        guard folder.deletingLastPathComponent().standardizedFileURL == sharedInboxURL.standardizedFileURL,
+              regularFiles(in: folder).isEmpty else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// Moves a file that cannot be imported to "Eingang/Nicht importiert", where the user can see it.
     private func reject(_ file: URL, into result: inout Result) {
         let fileManager = FileManager.default
         try? fileManager.createDirectory(at: rejectedURL, withIntermediateDirectories: true)

@@ -36,6 +36,8 @@ Die Texterkennung (OCR) erfolgt mit dem Apple-Framework *Vision* direkt auf dem 
 - **Fotos:** nur zum Importieren von Rechnungsbildern, die du selbst auswählst.
 - **Dateien / Ordner:** nur für Dokumente und Ordner, die du in der Dateien-App auswählst. Für einen überwachten Ordner speichert die App lokal eine Zugriffsberechtigung (Bookmark).
 
+- **Teilen-Menü:** Wenn du Fotos oder PDFs über das Teilen-Menü an „Beihilfe Hilfe 2.0“ gibst, legt die App-Erweiterung sie nur lokal in einem gemeinsamen Speicherbereich von App und Erweiterung auf deinem Gerät ab. Beim nächsten Öffnen importiert die App sie und entfernt sie dort wieder. Dabei wird nichts übertragen.
+
 Du kannst diese Berechtigungen jederzeit in den iOS-Einstellungen widerrufen.
 
 ## Kein Tracking

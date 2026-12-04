@@ -89,6 +89,36 @@ final class UploadBundleManager {
         try ArchiveService.shared.unarchive(bundle: bundle, in: context)
     }
 
+    /// Deletes an invoice and its stored file. A ready bundle that falls below its threshold is
+    /// dissolved so its remaining invoices become pending again; empty bundles are removed.
+    func deleteInvoice(_ invoice: MedicalInvoice, in context: ModelContext) throws {
+        let bundle = invoice.uploadBundle
+
+        if let bundle {
+            bundle.invoices.removeAll { $0.id == invoice.id }
+            bundle.recalculateTotal()
+        }
+
+        DocumentImportService().deleteStoredFile(for: invoice)
+        context.delete(invoice)
+
+        if let bundle {
+            if bundle.invoices.isEmpty {
+                context.delete(bundle)
+            } else if bundle.status == .ready, bundle.totalAmountCents < bundle.thresholdCents {
+                for remaining in bundle.invoices {
+                    remaining.status = .pending
+                    remaining.updatedAt = Date()
+                }
+                bundle.invoices.removeAll()
+                context.delete(bundle)
+            }
+        }
+
+        try context.save()
+        try createBundlesIfNeeded(in: context)
+    }
+
     func updateInvoiceAmount(
         _ invoice: MedicalInvoice,
         amountCents: Int,

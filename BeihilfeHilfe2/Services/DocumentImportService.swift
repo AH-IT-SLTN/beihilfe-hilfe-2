@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import SwiftData
 import UIKit
@@ -5,6 +6,7 @@ import UIKit
 enum DocumentImportError: LocalizedError {
     case unsupportedType
     case bookmarkCreationFailed
+    case nothingImported(failedFiles: [String])
 
     var errorDescription: String? {
         switch self {
@@ -12,23 +14,48 @@ enum DocumentImportError: LocalizedError {
             "Dieser Dateityp wird nicht unterstützt. Bitte PDF oder Bild wählen."
         case .bookmarkCreationFailed:
             "Der Zugriff auf die Datei konnte nicht gespeichert werden."
+        case .nothingImported(let failedFiles):
+            "Keine Datei konnte geöffnet werden:\n" + failedFiles.joined(separator: "\n")
         }
+    }
+}
+
+/// Outcome of the most recent import, so views can report skipped duplicates and unreadable files.
+struct ImportReport {
+    var imported: [MedicalInvoice] = []
+    var skippedDuplicates: [String] = []
+    var failedFiles: [String] = []
+
+    /// A user-facing note, or nil when everything was imported without issues.
+    var summaryMessage: String? {
+        var parts: [String] = []
+        if !skippedDuplicates.isEmpty {
+            parts.append("\(skippedDuplicates.count) Duplikat(e) übersprungen:\n" + skippedDuplicates.joined(separator: "\n"))
+        }
+        if !failedFiles.isEmpty {
+            parts.append("\(failedFiles.count) Datei(en) konnten nicht geöffnet werden:\n" + failedFiles.joined(separator: "\n"))
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
     }
 }
 
 @MainActor
 final class DocumentImportService {
-    private let supportedExtensions = ["pdf", "png", "jpg", "jpeg", "heic", "tif", "tiff"]
+    static let supportedExtensions = ["pdf", "png", "jpg", "jpeg", "heic", "tif", "tiff"]
+
+    /// Details of the last import call (duplicates, failures).
+    private(set) var lastReport = ImportReport()
 
     func importDocuments(
         from urls: [URL],
         into context: ModelContext,
         bundleManager: UploadBundleManager
     ) async throws -> [MedicalInvoice] {
-        var imported: [MedicalInvoice] = []
+        var report = ImportReport()
+        var knownHashes = try existingContentHashes(in: context)
 
         for url in urls {
-            guard supportedExtensions.contains(url.pathExtension.lowercased()) else {
+            guard Self.supportedExtensions.contains(url.pathExtension.lowercased()) else {
                 continue
             }
 
@@ -39,24 +66,43 @@ final class DocumentImportService {
                 }
             }
 
-            let bookmarkData = try createBookmark(for: url)
-            let copiedURL = try copyToAppStorage(sourceURL: url)
+            do {
+                // The bookmark is only a fallback; the copied file is what the app uses.
+                let bookmarkData = try? createBookmark(for: url)
+                let copiedURL = try copyToAppStorage(sourceURL: url)
+                let hash = try Self.contentHash(of: copiedURL)
 
-            if let invoice = try await createInvoice(
-                fileName: url.lastPathComponent,
-                fileURL: copiedURL,
-                bookmarkData: bookmarkData,
-                relativePath: copiedURL.lastPathComponent,
-                in: context
-            ) {
-                imported.append(invoice)
+                if let existingName = knownHashes[hash] {
+                    try? FileManager.default.removeItem(at: copiedURL)
+                    report.skippedDuplicates.append("\(url.lastPathComponent) (bereits vorhanden als \(existingName))")
+                    continue
+                }
+                knownHashes[hash] = url.lastPathComponent
+
+                let invoice = await createInvoice(
+                    fileName: url.lastPathComponent,
+                    fileURL: copiedURL,
+                    bookmarkData: bookmarkData,
+                    relativePath: copiedURL.lastPathComponent,
+                    contentHash: hash,
+                    in: context
+                )
+                report.imported.append(invoice)
+            } catch {
+                report.failedFiles.append("\(url.lastPathComponent): \(error.localizedDescription)")
             }
         }
+
+        lastReport = report
 
         try context.save()
         try bundleManager.createBundlesIfNeeded(in: context)
 
-        return imported
+        if report.imported.isEmpty, !report.failedFiles.isEmpty {
+            throw DocumentImportError.nothingImported(failedFiles: report.failedFiles)
+        }
+
+        return report.imported
     }
 
     func importImages(
@@ -65,7 +111,8 @@ final class DocumentImportService {
         bundleManager: UploadBundleManager,
         prefix: String = "scan"
     ) async throws -> [MedicalInvoice] {
-        var imported: [MedicalInvoice] = []
+        var report = ImportReport()
+        var knownHashes = try existingContentHashes(in: context)
 
         for (index, image) in images.enumerated() {
             let timestamp = ISO8601DateFormatter().string(from: Date())
@@ -74,22 +121,32 @@ final class DocumentImportService {
                 : "\(prefix)-\(timestamp).jpg"
 
             let savedURL = try saveImageToAppStorage(image, fileName: fileName)
+            let hash = try Self.contentHash(of: savedURL)
 
-            if let invoice = try await createInvoice(
+            if let existingName = knownHashes[hash] {
+                try? FileManager.default.removeItem(at: savedURL)
+                report.skippedDuplicates.append("bereits vorhanden als \(existingName)")
+                continue
+            }
+            knownHashes[hash] = fileName
+
+            let invoice = await createInvoice(
                 fileName: fileName,
                 fileURL: savedURL,
                 bookmarkData: nil,
                 relativePath: savedURL.lastPathComponent,
+                contentHash: hash,
                 in: context
-            ) {
-                imported.append(invoice)
-            }
+            )
+            report.imported.append(invoice)
         }
+
+        lastReport = report
 
         try context.save()
         try bundleManager.createBundlesIfNeeded(in: context)
 
-        return imported
+        return report.imported
     }
 
     func importImage(
@@ -113,23 +170,40 @@ final class DocumentImportService {
             }
         }
 
-        let fileManager = FileManager.default
-        let resourceKeys: [URLResourceKey] = [.isRegularFileKey, .contentTypeKey]
-        guard let enumerator = fileManager.enumerator(
+        let fileURLs = Self.supportedFileURLs(in: folderURL)
+        return try await importDocuments(from: fileURLs, into: context, bundleManager: bundleManager)
+    }
+
+    /// Lists importable files in a folder. iCloud files that are not downloaded yet appear as
+    /// hidden `.Name.pdf.icloud` placeholders; they are mapped to their real URL so the
+    /// coordinated read in `copyToAppStorage` downloads them.
+    /// The caller must hold security-scoped access to `folderURL`.
+    static func supportedFileURLs(in folderURL: URL) -> [URL] {
+        guard let enumerator = FileManager.default.enumerator(
             at: folderURL,
-            includingPropertiesForKeys: resourceKeys,
-            options: [.skipsHiddenFiles]
+            includingPropertiesForKeys: [.isRegularFileKey],
+            options: [.skipsPackageDescendants]
         ) else {
             return []
         }
 
         var fileURLs: [URL] = []
         for case let fileURL as URL in enumerator.allObjects {
-            guard supportedExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
-            fileURLs.append(fileURL)
-        }
+            var name = fileURL.lastPathComponent
+            var url = fileURL
 
-        return try await importDocuments(from: fileURLs, into: context, bundleManager: bundleManager)
+            if name.hasPrefix("."), name.hasSuffix(".icloud") {
+                name = String(name.dropFirst().dropLast(".icloud".count))
+                url = fileURL.deletingLastPathComponent().appendingPathComponent(name)
+                try? FileManager.default.startDownloadingUbiquitousItem(at: url)
+            } else if name.hasPrefix(".") {
+                continue
+            }
+
+            guard supportedExtensions.contains(url.pathExtension.lowercased()) else { continue }
+            fileURLs.append(url)
+        }
+        return fileURLs
     }
 
     func resolvedURL(for invoice: MedicalInvoice) -> URL? {
@@ -155,13 +229,45 @@ final class DocumentImportService {
         bundle.invoices.compactMap { resolvedURL(for: $0) }
     }
 
+    /// Removes the app's own copy of the invoice file, if any.
+    func deleteStoredFile(for invoice: MedicalInvoice) {
+        guard let relativePath = invoice.relativePath else { return }
+        let localURL = documentsDirectory.appendingPathComponent(relativePath)
+        try? FileManager.default.removeItem(at: localURL)
+    }
+
+    static func contentHash(of url: URL) throws -> String {
+        let data = try Data(contentsOf: url, options: .mappedIfSafe)
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Hashes of all stored invoices mapped to their display name. Invoices imported before
+    /// hashing existed get their hash backfilled.
+    private func existingContentHashes(in context: ModelContext) throws -> [String: String] {
+        let invoices = try context.fetch(FetchDescriptor<MedicalInvoice>())
+        var hashes: [String: String] = [:]
+
+        for invoice in invoices {
+            if invoice.contentHash == nil,
+               let url = resolvedURL(for: invoice),
+               let hash = try? Self.contentHash(of: url) {
+                invoice.contentHash = hash
+            }
+            if let hash = invoice.contentHash {
+                hashes[hash] = invoice.providerName ?? invoice.fileName
+            }
+        }
+        return hashes
+    }
+
     private func createInvoice(
         fileName: String,
         fileURL: URL,
         bookmarkData: Data?,
         relativePath: String,
+        contentHash: String,
         in context: ModelContext
-    ) async throws -> MedicalInvoice? {
+    ) async -> MedicalInvoice {
         let ocrText = try? await OCRService.shared.recognizeText(from: fileURL)
         let amount = ocrText.flatMap { AmountExtractor.extractAmount(from: $0) }
         let provider = ocrText.flatMap { AmountExtractor.extractProvider(from: $0) }
@@ -175,6 +281,7 @@ final class DocumentImportService {
             relativePath: relativePath,
             amountCents: amountCents,
             ocrText: ocrText,
+            contentHash: contentHash,
             providerName: provider,
             invoiceDate: invoiceDate,
             status: .pending
@@ -207,17 +314,26 @@ final class DocumentImportService {
     }
 
     private func copyToAppStorage(sourceURL: URL) throws -> URL {
-        let destinationURL = documentsDirectory.appendingPathComponent(sourceURL.lastPathComponent)
-        let fileManager = FileManager.default
-
-        if fileManager.fileExists(atPath: destinationURL.path) {
-            let uniqueName = "\(UUID().uuidString)-\(sourceURL.lastPathComponent)"
-            let uniqueURL = documentsDirectory.appendingPathComponent(uniqueName)
-            try fileManager.copyItem(at: sourceURL, to: uniqueURL)
-            return uniqueURL
+        var destinationURL = documentsDirectory.appendingPathComponent(sourceURL.lastPathComponent)
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            destinationURL = documentsDirectory.appendingPathComponent("\(UUID().uuidString)-\(sourceURL.lastPathComponent)")
         }
 
-        try fileManager.copyItem(at: sourceURL, to: destinationURL)
+        // Files from the Files app (iCloud Drive, other providers) must be read through a
+        // file coordinator; it also downloads files that are only stored in the cloud.
+        var coordinatorError: NSError?
+        var copyError: Error?
+        NSFileCoordinator().coordinate(readingItemAt: sourceURL, options: [.withoutChanges], error: &coordinatorError) { readableURL in
+            do {
+                try FileManager.default.copyItem(at: readableURL, to: destinationURL)
+            } catch {
+                copyError = error
+            }
+        }
+
+        if let error = coordinatorError ?? copyError {
+            throw error
+        }
         return destinationURL
     }
 

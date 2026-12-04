@@ -7,6 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6670828930C2C16E0053F371 /* DistributionChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670828830C2C16E0053F371 /* DistributionChannel.swift */; };
+		6670828B30C2C2900053F371 /* CredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670828A30C2C2900053F371 /* CredentialStore.swift */; };
+		6670828D30C2C2C60053F371 /* EBeihilfeCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670828C30C2C2C60053F371 /* EBeihilfeCrypto.swift */; };
+		6670828F30C2C2E50053F371 /* SubmissionPageRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670828E30C2C2E50053F371 /* SubmissionPageRenderer.swift */; };
+		6670829130C2C31A0053F371 /* EBeihilfeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829030C2C31A0053F371 /* EBeihilfeClient.swift */; };
+		6670829330C2C3370053F371 /* EBeihilfeMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */; };
+		6670829530C2C3D50053F371 /* EBeihilfeProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */; };
+		6670829730C2C4110053F371 /* EBeihilfeSubmissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */; };
 		A10000000000000000000001 /* BeihilfeHilfe2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* BeihilfeHilfe2App.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ContentView.swift */; };
 		A10000000000000000000003 /* MedicalInvoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* MedicalInvoice.swift */; };
@@ -20,7 +28,6 @@
 		A1000000000000000000000B /* FolderWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* FolderWatcher.swift */; };
 		A1000000000000000000000C /* TransactionIDGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000C /* TransactionIDGenerator.swift */; };
 		A1000000000000000000000D /* CurrencyFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000D /* CurrencyFormatter.swift */; };
-		A1000000000000000000001B /* AmountParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AmountParser.swift */; };
 		A1000000000000000000000E /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000E /* DashboardView.swift */; };
 		A1000000000000000000000F /* InvoicesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000F /* InvoicesListView.swift */; };
 		A10000000000000000000010 /* UploadBundlesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* UploadBundlesView.swift */; };
@@ -30,17 +37,26 @@
 		A10000000000000000000014 /* UploadBundleDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* UploadBundleDetailView.swift */; };
 		A10000000000000000000015 /* DocumentPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* DocumentPickerRepresentable.swift */; };
 		A10000000000000000000016 /* FolderPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* FolderPickerRepresentable.swift */; };
-		A1000000000000000000001C /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* AppTheme.swift */; };
-		A1000000000000000000001D /* ImportSourcePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* ImportSourcePickerSheet.swift */; };
-		A1000000000000000000001E /* SharePreparationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* SharePreparationService.swift */; };
-		A1000000000000000000001F /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* ActivityView.swift */; };
 		A10000000000000000000017 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* Assets.xcassets */; };
 		A10000000000000000000018 /* CameraPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* CameraPickerRepresentable.swift */; };
 		A10000000000000000000019 /* PhotoLibraryPickerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */; };
 		A1000000000000000000001A /* ImportSourceDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* ImportSourceDialog.swift */; };
+		A1000000000000000000001B /* AmountParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AmountParser.swift */; };
+		A1000000000000000000001C /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* AppTheme.swift */; };
+		A1000000000000000000001D /* ImportSourcePickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* ImportSourcePickerSheet.swift */; };
+		A1000000000000000000001E /* SharePreparationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* SharePreparationService.swift */; };
+		A1000000000000000000001F /* ActivityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* ActivityView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		6670828830C2C16E0053F371 /* DistributionChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistributionChannel.swift; sourceTree = "<group>"; };
+		6670828A30C2C2900053F371 /* CredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CredentialStore.swift; sourceTree = "<group>"; };
+		6670828C30C2C2C60053F371 /* EBeihilfeCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeCrypto.swift; sourceTree = "<group>"; };
+		6670828E30C2C2E50053F371 /* SubmissionPageRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubmissionPageRenderer.swift; sourceTree = "<group>"; };
+		6670829030C2C31A0053F371 /* EBeihilfeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeClient.swift; sourceTree = "<group>"; };
+		6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeMetadata.swift; sourceTree = "<group>"; };
+		6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeProfileView.swift; sourceTree = "<group>"; };
+		6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */ = {isa = PBXFileReference; path = EBeihilfeSubmissionView.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* BeihilfeHilfe2App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeihilfeHilfe2App.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* MedicalInvoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicalInvoice.swift; sourceTree = "<group>"; };
@@ -54,7 +70,6 @@
 		A2000000000000000000000B /* FolderWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderWatcher.swift; sourceTree = "<group>"; };
 		A2000000000000000000000C /* TransactionIDGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionIDGenerator.swift; sourceTree = "<group>"; };
 		A2000000000000000000000D /* CurrencyFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyFormatter.swift; sourceTree = "<group>"; };
-		A2000000000000000000001C /* AmountParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountParser.swift; sourceTree = "<group>"; };
 		A2000000000000000000000E /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		A2000000000000000000000F /* InvoicesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InvoicesListView.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* UploadBundlesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadBundlesView.swift; sourceTree = "<group>"; };
@@ -69,6 +84,7 @@
 		A20000000000000000000019 /* CameraPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPickerRepresentable.swift; sourceTree = "<group>"; };
 		A2000000000000000000001A /* PhotoLibraryPickerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoLibraryPickerRepresentable.swift; sourceTree = "<group>"; };
 		A2000000000000000000001B /* ImportSourceDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSourceDialog.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* AmountParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountParser.swift; sourceTree = "<group>"; };
 		A2000000000000000000001D /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
 		A2000000000000000000001E /* ImportSourcePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportSourcePickerSheet.swift; sourceTree = "<group>"; };
 		A2000000000000000000001F /* SharePreparationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharePreparationService.swift; sourceTree = "<group>"; };
@@ -137,6 +153,11 @@
 				A2000000000000000000000A /* ArchiveService.swift */,
 				A2000000000000000000000B /* FolderWatcher.swift */,
 				A2000000000000000000001F /* SharePreparationService.swift */,
+				6670828A30C2C2900053F371 /* CredentialStore.swift */,
+				6670828C30C2C2C60053F371 /* EBeihilfeCrypto.swift */,
+				6670828E30C2C2E50053F371 /* SubmissionPageRenderer.swift */,
+				6670829030C2C31A0053F371 /* EBeihilfeClient.swift */,
+				6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -147,6 +168,7 @@
 				A2000000000000000000000C /* TransactionIDGenerator.swift */,
 				A2000000000000000000000D /* CurrencyFormatter.swift */,
 				A2000000000000000000001C /* AmountParser.swift */,
+				6670828830C2C16E0053F371 /* DistributionChannel.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -170,6 +192,8 @@
 				A2000000000000000000001D /* AppTheme.swift */,
 				A2000000000000000000001E /* ImportSourcePickerSheet.swift */,
 				A20000000000000000000020 /* ActivityView.swift */,
+				6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */,
+				6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -244,6 +268,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000001 /* BeihilfeHilfe2App.swift in Sources */,
+				6670828F30C2C2E50053F371 /* SubmissionPageRenderer.swift in Sources */,
+				6670829730C2C4110053F371 /* EBeihilfeSubmissionView.swift in Sources */,
 				A10000000000000000000002 /* ContentView.swift in Sources */,
 				A10000000000000000000003 /* MedicalInvoice.swift in Sources */,
 				A10000000000000000000004 /* UploadBundle.swift in Sources */,
@@ -252,6 +278,7 @@
 				A10000000000000000000007 /* OCRService.swift in Sources */,
 				A10000000000000000000008 /* DocumentImportService.swift in Sources */,
 				A10000000000000000000009 /* UploadBundleManager.swift in Sources */,
+				6670828D30C2C2C60053F371 /* EBeihilfeCrypto.swift in Sources */,
 				A1000000000000000000000A /* ArchiveService.swift in Sources */,
 				A1000000000000000000000B /* FolderWatcher.swift in Sources */,
 				A1000000000000000000000C /* TransactionIDGenerator.swift in Sources */,
@@ -264,13 +291,18 @@
 				A10000000000000000000012 /* SettingsView.swift in Sources */,
 				A10000000000000000000013 /* InvoiceDetailView.swift in Sources */,
 				A10000000000000000000014 /* UploadBundleDetailView.swift in Sources */,
+				6670829530C2C3D50053F371 /* EBeihilfeProfileView.swift in Sources */,
 				A10000000000000000000015 /* DocumentPickerRepresentable.swift in Sources */,
 				A10000000000000000000016 /* FolderPickerRepresentable.swift in Sources */,
 				A10000000000000000000018 /* CameraPickerRepresentable.swift in Sources */,
+				6670828B30C2C2900053F371 /* CredentialStore.swift in Sources */,
 				A10000000000000000000019 /* PhotoLibraryPickerRepresentable.swift in Sources */,
+				6670829330C2C3370053F371 /* EBeihilfeMetadata.swift in Sources */,
 				A1000000000000000000001A /* ImportSourceDialog.swift in Sources */,
 				A1000000000000000000001C /* AppTheme.swift in Sources */,
 				A1000000000000000000001D /* ImportSourcePickerSheet.swift in Sources */,
+				6670829130C2C31A0053F371 /* EBeihilfeClient.swift in Sources */,
+				6670828930C2C16E0053F371 /* DistributionChannel.swift in Sources */,
 				A1000000000000000000001E /* SharePreparationService.swift in Sources */,
 				A1000000000000000000001F /* ActivityView.swift in Sources */,
 			);
@@ -410,7 +442,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 13;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -436,7 +468,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 13;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;

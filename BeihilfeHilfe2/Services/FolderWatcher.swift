@@ -5,7 +5,7 @@ import SwiftData
 final class FolderWatcher {
     static let shared = FolderWatcher()
 
-    private let importService = DocumentImportService()
+    let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
 
     func scanWatchedFolder(in context: ModelContext) async throws -> [MedicalInvoice] {
@@ -20,12 +20,19 @@ final class FolderWatcher {
             bookmarkDataIsStale: &isStale
         )
 
-        if isStale {
-            let refreshedBookmark = try folderURL.bookmarkData(
-                options: [],
-                includingResourceValuesForKeys: nil,
-                relativeTo: nil
-            )
+        // Access must be active before the folder is read or a fresh bookmark is created.
+        let didStartAccess = folderURL.startAccessingSecurityScopedResource()
+        defer {
+            if didStartAccess {
+                folderURL.stopAccessingSecurityScopedResource()
+            }
+        }
+
+        if isStale, let refreshedBookmark = try? folderURL.bookmarkData(
+            options: [],
+            includingResourceValuesForKeys: nil,
+            relativeTo: nil
+        ) {
             settings.watchedFolderBookmarkData = refreshedBookmark
             settings.updatedAt = Date()
             try context.save()
@@ -35,29 +42,8 @@ final class FolderWatcher {
             try context.fetch(FetchDescriptor<MedicalInvoice>()).map(\.fileName)
         )
 
-        let didStartAccess = folderURL.startAccessingSecurityScopedResource()
-        defer {
-            if didStartAccess {
-                folderURL.stopAccessingSecurityScopedResource()
-            }
-        }
-
-        let fileManager = FileManager.default
-        let supportedExtensions = ["pdf", "png", "jpg", "jpeg", "heic", "tif", "tiff"]
-        guard let enumerator = fileManager.enumerator(
-            at: folderURL,
-            includingPropertiesForKeys: [.isRegularFileKey],
-            options: [.skipsHiddenFiles]
-        ) else {
-            return []
-        }
-
-        var newURLs: [URL] = []
-        for case let fileURL as URL in enumerator.allObjects {
-            guard supportedExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
-            guard !existingFileNames.contains(fileURL.lastPathComponent) else { continue }
-            newURLs.append(fileURL)
-        }
+        let newURLs = DocumentImportService.supportedFileURLs(in: folderURL)
+            .filter { !existingFileNames.contains($0.lastPathComponent) }
 
         return try await importService.importDocuments(
             from: newURLs,

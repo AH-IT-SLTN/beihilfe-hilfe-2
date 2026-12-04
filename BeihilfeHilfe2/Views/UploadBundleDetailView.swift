@@ -4,12 +4,15 @@ import SwiftData
 struct UploadBundleDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var bundle: UploadBundle
+    @Query private var settingsList: [AppSettings]
 
     @State private var sharePayload: SharePayload?
     @State private var isPreparingShare = false
     @State private var errorMessage: String?
     @State private var showMarkUploadedConfirmation = false
     @State private var showUnarchiveConfirmation = false
+    @State private var showSubmission = false
+    @State private var distributionChannel: DistributionChannel?
 
     private let importService = DocumentImportService()
     private let bundleManager = UploadBundleManager()
@@ -17,6 +20,12 @@ struct UploadBundleDetailView: View {
 
     private var canShare: Bool {
         bundle.status == .ready && !bundle.invoices.isEmpty && !isPreparingShare
+    }
+
+    /// Direct submission is a beta feature: enabled in settings and only in TestFlight/Xcode builds.
+    private var canSubmitDirectly: Bool {
+        guard let settings = settingsList.first, settings.serverSubmissionEnabled else { return false }
+        return distributionChannel?.allowsBetaFeatures == true
     }
 
     private var canUnarchive: Bool {
@@ -59,6 +68,16 @@ struct UploadBundleDetailView: View {
             if bundle.status == .ready {
                 Section {
                     VStack(spacing: 12) {
+                        if canSubmitDirectly {
+                            Button {
+                                showSubmission = true
+                            } label: {
+                                Label("Direkt an eBeihilfe senden", systemImage: "paperplane.fill")
+                            }
+                            .primaryActionButton()
+                            .disabled(bundle.invoices.isEmpty)
+                        }
+
                         Button {
                             Task { await prepareShare() }
                         } label: {
@@ -131,6 +150,14 @@ struct UploadBundleDetailView: View {
         .readableContentWidth()
         .navigationTitle("Upload-Paket")
         .tint(AppTheme.primaryAction)
+        .task {
+            distributionChannel = await DistributionChannel.current()
+        }
+        .sheet(isPresented: $showSubmission) {
+            if let settings = settingsList.first {
+                EBeihilfeSubmissionView(bundle: bundle, settings: settings)
+            }
+        }
         .sheet(item: $sharePayload, onDismiss: {
             sharePayload?.cleanup()
             sharePayload = nil

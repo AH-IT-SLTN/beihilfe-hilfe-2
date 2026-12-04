@@ -13,6 +13,8 @@ struct InvoicesListView: View {
     @State private var showCameraPicker = false
     @State private var showPhotoLibraryPicker = false
     @State private var errorMessage: String?
+    @State private var importNotice: String?
+    @State private var invoiceToDelete: MedicalInvoice?
     @State private var selectedInvoice: MedicalInvoice?
     @State private var navigateToInvoice = false
 
@@ -39,7 +41,17 @@ struct InvoicesListView: View {
                         NavigationLink {
                             InvoiceDetailView(invoice: invoice)
                         } label: {
-                            InvoiceRowView(invoice: invoice)
+                            InvoiceRowView(
+                                invoice: invoice,
+                                isLikelyDuplicate: likelyDuplicateIDs.contains(invoice.id)
+                            )
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                invoiceToDelete = invoice
+                            } label: {
+                                Label("Löschen", systemImage: "trash")
+                            }
                         }
                     }
                 }
@@ -92,6 +104,63 @@ struct InvoicesListView: View {
             } message: {
                 Text(errorMessage ?? "")
             }
+            .alert("Import", isPresented: Binding(
+                get: { importNotice != nil },
+                set: { if !$0 { importNotice = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importNotice ?? "")
+            }
+            .confirmationDialog(
+                "Rechnung löschen?",
+                isPresented: Binding(
+                    get: { invoiceToDelete != nil },
+                    set: { if !$0 { invoiceToDelete = nil } }
+                ),
+                titleVisibility: .visible,
+                presenting: invoiceToDelete
+            ) { invoice in
+                Button("Löschen", role: .destructive) {
+                    deleteInvoice(invoice)
+                }
+                Button("Abbrechen", role: .cancel) {}
+            } message: { invoice in
+                Text(deleteMessage(for: invoice))
+            }
+        }
+    }
+
+    /// Invoices that share provider, date and amount with another invoice — typically the same
+    /// bill photographed or scanned twice, which the exact file comparison cannot catch.
+    private var likelyDuplicateIDs: Set<UUID> {
+        let candidates = invoices.filter { $0.amountCents > 0 && $0.invoiceDate != nil }
+        let groups = Dictionary(grouping: candidates) { invoice in
+            InvoiceDuplicateKey(
+                provider: invoice.providerName?.lowercased() ?? "",
+                day: Calendar.current.startOfDay(for: invoice.invoiceDate ?? .distantPast),
+                amountCents: invoice.amountCents
+            )
+        }
+        return Set(groups.values.filter { $0.count > 1 }.flatMap { $0.map(\.id) })
+    }
+
+    private func deleteMessage(for invoice: MedicalInvoice) -> String {
+        switch invoice.status {
+        case .pending:
+            return "Die Rechnung und ihre gespeicherte Datei werden entfernt."
+        case .bundled:
+            return "Die Rechnung wird aus ihrem Paket entfernt. Fällt das Paket unter den Schwellenwert, wird es aufgelöst."
+        case .uploaded, .archived:
+            return "Diese Rechnung wurde bereits hochgeladen. Sie wird nur aus der App entfernt."
+        }
+    }
+
+    private func deleteInvoice(_ invoice: MedicalInvoice) {
+        do {
+            try bundleManager.deleteInvoice(invoice, in: modelContext)
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 
@@ -119,6 +188,7 @@ struct InvoicesListView: View {
                 into: modelContext,
                 bundleManager: bundleManager
             )
+            importNotice = importService.lastReport.summaryMessage
             openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
@@ -135,6 +205,7 @@ struct InvoicesListView: View {
                 bundleManager: bundleManager,
                 prefix: prefix
             )
+            importNotice = importService.lastReport.summaryMessage
             openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
@@ -150,8 +221,15 @@ struct InvoicesListView: View {
     }
 }
 
+private struct InvoiceDuplicateKey: Hashable {
+    let provider: String
+    let day: Date
+    let amountCents: Int
+}
+
 struct InvoiceRowView: View {
     let invoice: MedicalInvoice
+    var isLikelyDuplicate = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -176,11 +254,22 @@ struct InvoiceRowView: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
 
-            Text(invoice.status.displayName)
-                .font(.caption)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 2)
-                .background(statusColor.opacity(0.15), in: Capsule())
+            HStack(spacing: 6) {
+                Text(invoice.status.displayName)
+                    .font(.caption)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(statusColor.opacity(0.15), in: Capsule())
+
+                if isLikelyDuplicate {
+                    Label("Mögliches Duplikat", systemImage: "doc.on.doc")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Color.red.opacity(0.12), in: Capsule())
+                }
+            }
         }
         .padding(.vertical, 4)
     }

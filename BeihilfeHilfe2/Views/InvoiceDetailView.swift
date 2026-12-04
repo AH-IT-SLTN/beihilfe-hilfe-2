@@ -5,6 +5,7 @@ import UIKit
 
 struct InvoiceDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
     @Bindable var invoice: MedicalInvoice
 
     @State private var amountText = ""
@@ -12,6 +13,7 @@ struct InvoiceDetailView: View {
     @State private var showPreview = false
     @State private var didSaveSuccessfully = false
     @State private var errorMessage: String?
+    @State private var showDeleteConfirmation = false
 
     @FocusState private var isAmountFocused: Bool
 
@@ -127,6 +129,13 @@ struct InvoiceDetailView: View {
         .navigationTitle("Rechnung")
         .tint(AppTheme.primaryAction)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(role: .destructive) {
+                    showDeleteConfirmation = true
+                } label: {
+                    Label("Löschen", systemImage: "trash")
+                }
+            }
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Speichern") {
@@ -138,6 +147,16 @@ struct InvoiceDetailView: View {
         }
         .onAppear {
             amountText = AmountParser.editableString(fromCents: invoice.amountCents)
+        }
+        .confirmationDialog("Rechnung löschen?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+            Button("Löschen", role: .destructive) {
+                deleteInvoice()
+            }
+            Button("Abbrechen", role: .cancel) {}
+        } message: {
+            Text(invoice.uploadBundle == nil
+                 ? "Die Rechnung und ihre gespeicherte Datei werden entfernt."
+                 : "Die Rechnung wird auch aus ihrem Paket entfernt.")
         }
         .sheet(isPresented: $showPreview) {
             if let previewURL {
@@ -151,6 +170,15 @@ struct InvoiceDetailView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
+        }
+    }
+
+    private func deleteInvoice() {
+        do {
+            try bundleManager.deleteInvoice(invoice, in: modelContext)
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 

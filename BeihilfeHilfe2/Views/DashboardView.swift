@@ -18,6 +18,7 @@ struct DashboardView: View {
     @State private var isImporting = false
     @State private var isScanningFolder = false
     @State private var errorMessage: String?
+    @State private var importNotice: String?
     @State private var showImportMenu = false
     @State private var showDocumentPicker = false
     @State private var showFolderPicker = false
@@ -88,6 +89,14 @@ struct DashboardView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text(errorMessage ?? "")
+            }
+            .alert("Import", isPresented: Binding(
+                get: { importNotice != nil },
+                set: { if !$0 { importNotice = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(importNotice ?? "")
             }
         }
     }
@@ -194,6 +203,7 @@ struct DashboardView: View {
                 into: modelContext,
                 bundleManager: bundleManager
             )
+            importNotice = importService.lastReport.summaryMessage
             openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
@@ -212,6 +222,7 @@ struct DashboardView: View {
                 bundleManager: bundleManager,
                 prefix: prefix
             )
+            importNotice = importService.lastReport.summaryMessage
             openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
@@ -228,6 +239,7 @@ struct DashboardView: View {
                 into: modelContext,
                 bundleManager: bundleManager
             )
+            importNotice = importService.lastReport.summaryMessage
             openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription
@@ -248,6 +260,10 @@ struct DashboardView: View {
 
         do {
             let imported = try await FolderWatcher.shared.scanWatchedFolder(in: modelContext)
+            importNotice = FolderWatcher.shared.importService.lastReport.summaryMessage
+            if imported.isEmpty, importNotice == nil {
+                importNotice = "Keine neuen Dateien im Ordner gefunden."
+            }
             openImportedInvoice(from: imported)
         } catch {
             errorMessage = error.localizedDescription

@@ -25,6 +25,8 @@ final class MedicalInvoice {
     var relativePath: String?
     var amountCents: Int
     var ocrText: String?
+    /// SHA-256 of the stored file, used to detect re-imports of the same document.
+    var contentHash: String?
     var providerName: String?
     var invoiceDate: Date?
     var statusRaw: String
@@ -58,6 +60,7 @@ final class MedicalInvoice {
         relativePath: String? = nil,
         amountCents: Int = 0,
         ocrText: String? = nil,
+        contentHash: String? = nil,
         providerName: String? = nil,
         invoiceDate: Date? = nil,
         status: InvoiceStatus = .pending
@@ -68,6 +71,7 @@ final class MedicalInvoice {
         self.relativePath = relativePath
         self.amountCents = amountCents
         self.ocrText = ocrText
+        self.contentHash = contentHash
         self.providerName = providerName
         self.invoiceDate = invoiceDate
         self.statusRaw = status.rawValue

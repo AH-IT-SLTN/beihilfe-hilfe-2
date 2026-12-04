@@ -8,6 +8,9 @@ struct SettingsView: View {
     @State private var thresholdText = "250,00"
     @State private var showFolderPicker = false
     @State private var errorMessage: String?
+    @State private var distributionChannel: DistributionChannel?
+
+    @FocusState private var isThresholdFocused: Bool
 
     private let bundleManager = UploadBundleManager()
 
@@ -31,6 +34,7 @@ struct SettingsView: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .frame(maxWidth: 120)
+                            .focused($isThresholdFocused)
                         Text("€")
                     }
 
@@ -57,14 +61,52 @@ struct SettingsView: View {
                     }
                 }
 
+                if let distributionChannel, distributionChannel.allowsBetaFeatures {
+                    Section {
+                        Toggle("Direkt an eBeihilfe einreichen", isOn: Binding(
+                            get: { settings.serverSubmissionEnabled },
+                            set: { newValue in
+                                settings.serverSubmissionEnabled = newValue
+                                settings.updatedAt = Date()
+                                saveSettings()
+                            }
+                        ))
+
+                        NavigationLink {
+                            EBeihilfeProfileView(settings: settings)
+                        } label: {
+                            Label("eBeihilfe-Profil", systemImage: "person.text.rectangle")
+                        }
+                    } header: {
+                        Text("Beta (\(distributionChannel.displayName))")
+                    } footer: {
+                        Text("Nur in Test-Versionen sichtbar. Pakete werden direkt an den Server der Beihilfestelle Hessen übertragen, statt sie zu teilen.")
+                    }
+                }
+
                 Section("Info") {
                     LabeledContent("App", value: "Beihilfe Hilfe 2.0")
+                    LabeledContent("Version", value: versionDescription)
                     LabeledContent("OCR", value: "Lokal (Vision Framework)")
                     LabeledContent("Transaktions-ID Format", value: "BH2-YYYYMMDD-XXXXXXXX")
                 }
             }
             .readableContentWidth()
             .navigationTitle("Einstellungen")
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                // The decimal pad has no return key on iPhone, so offer an explicit way to close it.
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Fertig") {
+                        isThresholdFocused = false
+                    }
+                    .fontWeight(.bold)
+                }
+            }
+            .task {
+                distributionChannel = await DistributionChannel.current()
+            }
             .onAppear {
                 thresholdText = CurrencyFormatter.string(from: settings.thresholdAmount)
                     .replacingOccurrences(of: "€", with: "")
@@ -89,6 +131,15 @@ struct SettingsView: View {
         }
     }
 
+    /// Version, build and distribution channel, so testers can tell which build they run.
+    private var versionDescription: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let channel = distributionChannel.map { " · \($0.displayName)" } ?? ""
+        return "\(version) (\(build))\(channel)"
+    }
+
     private func updateThreshold(from text: String) {
         let normalized = text
             .replacingOccurrences(of: "€", with: "")
@@ -103,6 +154,14 @@ struct SettingsView: View {
     }
 
     private func saveWatchedFolder(_ url: URL) {
+        // A bookmark for a folder picked in the Files app can only be created while access is active.
+        let didStartAccess = url.startAccessingSecurityScopedResource()
+        defer {
+            if didStartAccess {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+
         do {
             let bookmark = try url.bookmarkData(
                 options: [],

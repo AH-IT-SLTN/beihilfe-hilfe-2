@@ -11,7 +11,7 @@ Primary language: **Deutsch (de-DE)**.
 | Product name | `BeihilfeHilfe2` | |
 | Display name (home screen) | `Beihilfe Hilfe 2.0` | `Info.plist` → `CFBundleDisplayName` |
 | Marketing version | `1.0` | `MARKETING_VERSION`, read by `Info.plist` via `$(MARKETING_VERSION)`. Matches App Store Connect |
-| Build number | `13` | `CURRENT_PROJECT_VERSION`, read via `$(CURRENT_PROJECT_VERSION)`. Increase for every upload |
+| Build number | `14` | `CURRENT_PROJECT_VERSION`, read via `$(CURRENT_PROJECT_VERSION)`. Increase for every upload |
 | Team | `5WTMYZ3FY7`, Automatic signing | |
 | Deployment target | iOS 17.0 | |
 | Devices | iPhone + iPad (`1,2`) | iPad screenshots are required |

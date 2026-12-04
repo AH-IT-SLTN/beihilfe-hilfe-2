@@ -6,6 +6,7 @@ iOS app for collecting medical invoices (Beihilfe), running **local OCR**, and b
 
 - **Local OCR** — On-device text recognition via Apple Vision (no cloud, no third-party OCR SDK)
 - **Import from Files** — Pick individual PDFs/images or entire folders from the iOS Files app
+- **Inbox folder** — Share photos or PDFs from any app via „In Dateien sichern“ to *Auf meinem iPhone → Beihilfe Hilfe 2.0 → Eingang*; they are imported the next time the app opens
 - **Watched folder** — Select a folder to re-scan for new invoices
 - **Threshold bundling** — Automatically creates an upload package when pending invoices reach the threshold (e.g. 250 €)
 - **Transaction IDs** — Each upload bundle gets a unique ID: `BH2-YYYYMMDD-XXXXXXXX`

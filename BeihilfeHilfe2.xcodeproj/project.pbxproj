@@ -15,6 +15,7 @@
 		6670829330C2C3370053F371 /* EBeihilfeMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */; };
 		6670829530C2C3D50053F371 /* EBeihilfeProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */; };
 		6670829730C2C4110053F371 /* EBeihilfeSubmissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */; };
+		6670829930C2CDA80053F371 /* InboxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6670829830C2CDA80053F371 /* InboxService.swift */; };
 		A10000000000000000000001 /* BeihilfeHilfe2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* BeihilfeHilfe2App.swift */; };
 		A10000000000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* ContentView.swift */; };
 		A10000000000000000000003 /* MedicalInvoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* MedicalInvoice.swift */; };
@@ -56,7 +57,8 @@
 		6670829030C2C31A0053F371 /* EBeihilfeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeClient.swift; sourceTree = "<group>"; };
 		6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeMetadata.swift; sourceTree = "<group>"; };
 		6670829430C2C3D50053F371 /* EBeihilfeProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeProfileView.swift; sourceTree = "<group>"; };
-		6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */ = {isa = PBXFileReference; path = EBeihilfeSubmissionView.swift; sourceTree = "<group>"; };
+		6670829630C2C4110053F371 /* EBeihilfeSubmissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EBeihilfeSubmissionView.swift; sourceTree = "<group>"; };
+		6670829830C2CDA80053F371 /* InboxService.swift */ = {isa = PBXFileReference; path = InboxService.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* BeihilfeHilfe2App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeihilfeHilfe2App.swift; sourceTree = "<group>"; };
 		A20000000000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000003 /* MedicalInvoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MedicalInvoice.swift; sourceTree = "<group>"; };
@@ -158,6 +160,7 @@
 				6670828E30C2C2E50053F371 /* SubmissionPageRenderer.swift */,
 				6670829030C2C31A0053F371 /* EBeihilfeClient.swift */,
 				6670829230C2C3370053F371 /* EBeihilfeMetadata.swift */,
+				6670829830C2CDA80053F371 /* InboxService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -288,6 +291,7 @@
 				A1000000000000000000000F /* InvoicesListView.swift in Sources */,
 				A10000000000000000000010 /* UploadBundlesView.swift in Sources */,
 				A10000000000000000000011 /* ArchiveView.swift in Sources */,
+				6670829930C2CDA80053F371 /* InboxService.swift in Sources */,
 				A10000000000000000000012 /* SettingsView.swift in Sources */,
 				A10000000000000000000013 /* InvoiceDetailView.swift in Sources */,
 				A10000000000000000000014 /* UploadBundleDetailView.swift in Sources */,
@@ -442,7 +446,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -468,7 +472,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 13;
+				CURRENT_PROJECT_VERSION = 14;
 				DEVELOPMENT_TEAM = 5WTMYZ3FY7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;

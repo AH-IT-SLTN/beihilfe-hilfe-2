@@ -9,22 +9,34 @@ import Foundation
 /// 4. `POST /api/data/antraege/{id}/seiten` — one multipart request per encrypted JPEG page.
 /// 5. `PUT  /api/data/antraege/{id}` (+ `Beihilfe-Legacy: 1`) — counts and encrypted metadata, finishes the application.
 actor EBeihilfeClient {
-    struct Configuration: Sendable {
+    /// Server addresses and OAuth client of the web portal. They are not compiled in but read from
+    /// the portal's public `app-config.json` before every login, so a changed client secret or
+    /// server address is picked up automatically.
+    struct Configuration: Sendable, Equatable {
         let authServer: URL
         let resourceServer: URL
         let clientID: String
         let clientSecret: String
-        /// `DeviceOrigin` enum on the server: 1 = app, 2 = portal.
-        let deviceOrigin: Int
 
-        /// The public configuration of the web portal (`/app-config.json`).
-        static let portal = Configuration(
-            authServer: URL(string: "https://ebeihilfe.hessen.de/auth")!,
-            resourceServer: URL(string: "https://ebeihilfe.hessen.de/res")!,
-            clientID: "<removed: loaded from app-config.json>",
-            clientSecret: "<removed: loaded from app-config.json>",
-            deviceOrigin: 2
-        )
+        /// `DeviceOrigin` enum on the server: 1 = app, 2 = portal. The client belongs to the portal.
+        static let deviceOrigin = 2
+        static let portalConfigURL = URL(string: "https://ebeihilfe.hessen.de/app-config.json")!
+
+        /// Parses the portal's `app-config.json`; only HTTPS server addresses are accepted.
+        init?(appConfig data: Data) {
+            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let auth = (json["authServerUrl"] as? String).flatMap(URL.init(string:)),
+                  let resource = (json["resourceServerUrl"] as? String).flatMap(URL.init(string:)),
+                  auth.scheme == "https", resource.scheme == "https",
+                  let clientID = json["clientId"] as? String, !clientID.isEmpty,
+                  let clientSecret = json["clientSecret"] as? String else {
+                return nil
+            }
+            self.authServer = auth
+            self.resourceServer = resource
+            self.clientID = clientID
+            self.clientSecret = clientSecret
+        }
     }
 
     struct Stammdaten: Sendable, Equatable {
@@ -74,13 +86,14 @@ actor EBeihilfeClient {
         var passphrase: String { userSecret + (hasPIN ? pin : "") }
     }
 
-    private let configuration: Configuration
+    private var configuration: Configuration?
     private let urlSession: URLSession
     private var session: Session?
     private var tokenEndpoint: URL?
     private var revocationEndpoint: URL?
 
-    init(configuration: Configuration = .portal) {
+    /// - Parameter configuration: fixed configuration; by default it is loaded from the portal on login.
+    init(configuration: Configuration? = nil) {
         self.configuration = configuration
         let sessionConfiguration = URLSessionConfiguration.ephemeral
         sessionConfiguration.timeoutIntervalForRequest = 60
@@ -90,7 +103,8 @@ actor EBeihilfeClient {
     // MARK: Login
 
     func login(_ credentials: EBeihilfeCredentials) async throws {
-        let endpoint = try await discoverTokenEndpoint()
+        let configuration = try await loadConfiguration()
+        let endpoint = try await discoverTokenEndpoint(authServer: configuration.authServer)
         let form = [
             ("username", credentials.personalNumber),
             ("password", credentials.password),
@@ -131,7 +145,7 @@ actor EBeihilfeClient {
 
     /// Revokes the refresh token; best effort.
     func logout() async {
-        guard let refreshToken = session?.refreshToken, let revocationEndpoint else {
+        guard let refreshToken = session?.refreshToken, let revocationEndpoint, let configuration else {
             session = nil
             return
         }
@@ -280,7 +294,7 @@ actor EBeihilfeClient {
         request.httpBody = try JSONSerialization.data(withJSONObject: [
             "passwordHash": passwordHash,
             "pinHash": pinHash,
-            "deviceOrigin": configuration.deviceOrigin,
+            "deviceOrigin": Configuration.deviceOrigin,
             "flags": [String](),
             "antragsArt": antragsArt.rawValue
         ])
@@ -327,22 +341,52 @@ actor EBeihilfeClient {
         return session
     }
 
-    private func discoverTokenEndpoint() async throws -> URL {
+    /// Fetches the portal's current `app-config.json`. There is deliberately no stale fallback:
+    /// the file lives on the same server as the login, so if it is unreachable, so is eBeihilfe.
+    private func loadConfiguration() async throws -> Configuration {
+        if let configuration { return configuration }
+
+        var request = URLRequest(url: Configuration.portalConfigURL)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await urlSession.data(for: request)
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch {
+            throw EBeihilfeError.portalUnreachable(error.localizedDescription)
+        }
+
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else {
+            throw EBeihilfeError.portalUnreachable("HTTP \(status)")
+        }
+        guard let loaded = Configuration(appConfig: data) else {
+            throw EBeihilfeError.configurationInvalid
+        }
+        configuration = loaded
+        return loaded
+    }
+
+    private func discoverTokenEndpoint(authServer: URL) async throws -> URL {
         if let tokenEndpoint { return tokenEndpoint }
 
-        let discoveryURL = configuration.authServer.appendingPathComponent(".well-known/openid-configuration")
+        let discoveryURL = authServer.appendingPathComponent(".well-known/openid-configuration")
         let document = (try? await sendForJSON(URLRequest(url: discoveryURL))) as? [String: Any]
 
         let token = (document?["token_endpoint"] as? String).flatMap(URL.init(string:))
-            ?? configuration.authServer.appendingPathComponent("connect/token")
+            ?? authServer.appendingPathComponent("connect/token")
         revocationEndpoint = (document?["revocation_endpoint"] as? String).flatMap(URL.init(string:))
-            ?? configuration.authServer.appendingPathComponent("connect/revocation")
+            ?? authServer.appendingPathComponent("connect/revocation")
         tokenEndpoint = token
         return token
     }
 
     private func apiRequest(_ path: String, method: String = "GET", legacy: Bool = false) throws -> URLRequest {
         let session = try requireSession()
+        guard let configuration else { throw EBeihilfeError.notLoggedIn }
         var request = URLRequest(url: configuration.resourceServer.appendingPathComponent("api/" + path))
         request.httpMethod = method
         request.setValue("Bearer \(session.accessToken)", forHTTPHeaderField: "Authorization")
@@ -414,6 +458,8 @@ actor EBeihilfeClient {
 
 enum EBeihilfeError: LocalizedError {
     case notLoggedIn
+    case portalUnreachable(String)
+    case configurationInvalid
     case invalidCredentials(String?)
     case pinRequired
     case noPages
@@ -427,6 +473,10 @@ enum EBeihilfeError: LocalizedError {
         switch self {
         case .notLoggedIn:
             "Nicht bei eBeihilfe angemeldet."
+        case .portalUnreachable(let detail):
+            "Das eBeihilfe-Portal (ebeihilfe.hessen.de) ist nicht erreichbar. Bitte Internetverbindung prüfen oder später erneut versuchen.\n(\(detail))"
+        case .configurationInvalid:
+            "Die Verbindungsdaten des eBeihilfe-Portals haben sich geändert und können nicht gelesen werden. Bitte nach einem App-Update schauen."
         case .invalidCredentials(let message):
             "Anmeldung fehlgeschlagen. Bitte Dienstnummer und Passwort prüfen."
                 + (message.map { "\n(\($0))" } ?? "")
